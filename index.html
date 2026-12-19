@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  body{font-family:system-ui,sans-serif;max-width:940px;margin:0 auto;padding:16px;background:#f6f7f9;color:#1b1f24}
@@ -23,6 +23,8 @@
  .note{font-size:.82rem;color:#333;background:#fff8e1;border:1px solid #d9b94c;border-radius:6px;padding:8px 10px}
  #log div{margin:3px 0} #log{margin-top:12px;font-size:.9rem;word-break:break-all;line-height:1.5} .ok{color:#0a6b2a} .er{color:#a8201a}
  details summary{cursor:pointer;font-weight:600}
+ .ocr{background:#fff7cc !important}
+ #ocrres p{margin:6px 0} #ocrres textarea{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -32,6 +34,16 @@
 <div id="sri" class="note" role="status" hidden></div>
 
 
+
+<fieldset><legend>Escanear documento (albarán, CMR…)</legend>
+ <p class="note">Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo que lea queda marcado en amarillo para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). No se leen datos del conductor.</p>
+ <button class="s" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
+ <button class="s" onclick="$('imgFile').click()">Elegir imagen existente…</button>
+ <input type="file" id="camFile" accept="image/*" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
+ <input type="file" id="imgFile" accept="image/*" hidden onchange="scanPick(this)" aria-label="Imagen del documento">
+ <div id="ocrst" role="status" aria-live="polite"></div>
+ <div id="ocrres"></div>
+</fieldset>
 
 <fieldset><legend>Cargador contractual</legend><div class="g" id="gc"></div></fieldset>
 <fieldset><legend>Transportista efectivo y conductor</legend><div class="g" id="gt"></div></fieldset>
@@ -513,6 +525,124 @@ async function verify(url,el){
    if(r.ok&&(r.headers.get('content-type')||'').includes('pdf')){el.className='ok';el.textContent='✔ Verificado: la URL descarga el PDF. Ya puede salir el servicio.';return;}}catch(e){}}
  el.className='er';el.textContent='No se ha podido verificar la URL. Usa «Comprobar configuración y GitHub Pages» para ver el motivo. ';
  const b=document.createElement('button');b.className='s';b.textContent='Reintentar verificación';b.onclick=()=>verify(url,el);el.appendChild(b);}
+
+/* ---------- Escaneo de albarán / CMR con la cámara (OCR en el navegador) ---------- */
+const TESS={lib:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',lang:'spa',langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
+let tessP=null,ocrUndo=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();
+ if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS.lib;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('No se pudo cargar el motor de lectura (sin conexión o bloqueado).'));};document.head.appendChild(s);});
+ return tessP;}
+function prepImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const M=2200,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  const id=x.getImageData(0,0,cv.width,cv.height),p=id.data;let lo=255,hi=0;
+  for(let i=0;i<p.length;i+=4){const v=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=v;if(v<lo)lo=v;if(v>hi)hi=v;}
+  const sc=hi>lo?255/(hi-lo):1;for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*sc));p[i]=p[i+1]=p[i+2]=v;}
+  x.putImageData(id,0,0);res(cv);};
+ im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('No se pudo leer la imagen.'));};im.src=url;});}
+
+/*OCR-PARSE-START*/
+const ADDR=/(?:(?:^|\s)c\/|\b(?:calle|avda\.?|avenida|pol[ií]gono|pol\.|ctra\.?|carretera|plaza|paseo|camino|nave)(?=\W|$))/i;
+const ROLE=[['t',/transportista|porteador|carrier/i],['c',/cargador|remitente|expedidor|sender/i],['r',/destinatario|consignatario|consignee/i]];
+const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|consignee|carrier)\s*[:\-]?\s*/i;
+function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
+ return /[A-Za-zÁÉÍÓÚÑáéíóúñ]{3}/.test(t)&&t.length>=3?t.slice(0,120):'';}
+function parseNum(s){s=String(s).replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s);}
+function place(a){if(!a||!a.length)return null;let name=a[0],dir='',loc='';const ci=a.findIndex(s=>/\b\d{5}\b/.test(s));
+ if(ci>=0){const m=a[ci].match(/^(.*?)[,\s]*\b(\d{5})\b\s*(.*)$/);loc=(m[2]+' '+m[3]).trim();const pre=m[1].replace(/[,\s]+$/,'');
+  if(ci===0){const p=pre.split(/\s*,\s*/);name=p[0];dir=p.slice(1).join(', ');}else dir=pre||a.slice(1,ci).join(', ');}
+ else{const ai=a.findIndex((s,k)=>k>0&&ADDR.test(s));if(ai>0)dir=a[ai];}
+ name=name.replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?)\b.*$/i,'').replace(/[,\s]+$/,'').trim();
+ return name?{name:name.slice(0,150),dir:dir.slice(0,150),loc:loc.slice(0,150)}:null;}
+function parseDocText(text){
+ const L=String(text).split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
+ const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J]|\d{8}[A-Z]|[XYZ]\d{7}[A-Z])\b/g,SKIP=/conductor|chofer|driver/i;
+ const found={},unas=[];
+ L.forEach((ln,i)=>{if(SKIP.test(ln))return;let m;NIFRE.lastIndex=0;
+  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;
+   let role=null;for(const j of [i,i-1,i-2]){if(j<0)continue;const hit=ROLE.find(([r,re])=>re.test(L[j]));if(hit){role=hit[0];break;}}
+   let name=cleanName(ln.slice(0,m.index));if(!name&&i>0&&!SKIP.test(L[i-1]))name=cleanName(L[i-1]);if(!name)name=cleanName(ln.slice(m.index+m[0].length));
+   const rec={nif:v,name,i};if(role&&!found[role])found[role]=rec;else unas.push(rec);}});
+ ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
+ if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n)\s*[:\-]?\s*/i,'').trim();break;}}}
+ R.nif=found;
+ const T=L.join('\n'),PR=/\bR\s?-?\s?(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/;
+ let m=T.match(PR);if(m)R.rem='R'+m[1]+' '+m[2];
+ const T2=T.replace(new RegExp(PR.source,'g'),' '),BL=['KGS','LTS','MTS','CMS','KMS','PCS'];
+ for(const x of T2.matchAll(/\b(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/g)){if(!BL.includes(x[2])){R.mat=x[1]+' '+x[2];break;}}
+ if(!R.mat){m=T2.match(/\b([A-Z]{1,2})\s?-?\s?(\d{4})\s?-?\s?([A-Z]{1,2})\b/);if(m)R.mat=m[1]+' '+m[2]+' '+m[3];}
+ const WR=/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:kgs?|kilos?|kilogramos?)\b/i;let w=null;
+ for(const ln of L){if(/peso|bruto|gross/i.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}}
+ if(w==null)for(const ln of L){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}
+ if(w>0)R.peso=w;
+ const BR=/\b(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?)\b/i;
+ for(const ln of L){const x=ln.match(BR);if(x){R.bul=x[1];const t=x[2].toLowerCase();R.tb=/pal/.test(t)?'Palé':/caja/.test(t)?'Caja':/saco/.test(t)?'Saco':/bid/.test(t)?'Bidón':/rollo/.test(t)?'Rollo':'Otros';break;}}
+ for(const ln of L){const x=ln.match(/^(?:descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto)\s*[:\-]\s*(.{3,})$/i);if(x){R.desc=x[1].trim().slice(0,200);break;}}
+ for(const ln of L){const x=ln.match(/\bUN\s?(\d{4})\b(.*)$/i);if(x){R.un='UN'+x[1];const rest=x[2].replace(/^[\s,:;.\-–]+/,''),parts=rest.split(/\s*,\s*/);
+  const ge=rest.match(/\b(?:GE|PG)\s*[:.]?\s*(III|II|I)\b/i),tn=rest.match(/\(([B-E](?:\/[D-E])?)\)/),cl=rest.match(/\b(?:clase|class)\s*[:.]?\s*([1-9](?:\.\d)?)/i);
+  if(ge)R.ge=ge[1].toUpperCase();if(tn)R.tn='('+tn[1]+')';
+  if(cl)R.pl=cl[1];else if(parts[1]&&/^[1-9](?:\.\d)?(?:\s*\([1-9](?:\.\d)?\))?$/.test(parts[1]))R.pl=parts[1];
+  const ds=parts[0].replace(/\b(?:GE|PG)\b.*$/i,'').trim();if(ds.length>2)R.ds=ds.slice(0,150);break;}}
+ let first=null;for(const ln of L){const x=ln.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/);if(x){const y=x[3].length===2?'20'+x[3]:x[3],d=y+'-'+pad(+x[2])+'-'+pad(+x[1]);if(!first)first=d;if(/carga|fecha|date|servicio|salida/i.test(ln)){first=d;break;}}}
+ if(first)R.fecha=first;
+ const ORI=/lugar y fecha de carga|lugar de carga|punto de carga|origen|recogida|loading/i,DST=/lugar de entrega|punto de entrega|destino|descarga|delivery|unloading/i;
+ const blockAfter=re=>{const i=L.findIndex(l=>re.test(l));if(i<0)return null;const f=L[i].replace(re,'').replace(/^[\s:.\-–]+/,'').trim(),a=f?[f]:[];
+  for(let k=1;k<=4&&a.length<4;k++){const l=L[i+k];if(!l)break;if(ORI.test(l)||DST.test(l)||ROLE.some(([r,x])=>x.test(l)))break;a.push(l);}return a;};
+ R.o=place(blockAfter(ORI));R.d=place(blockAfter(DST));
+ return R;}
+/*OCR-PARSE-END*/
+
+const OCRF=['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','t_rem','o_nom','o_dir','o_loc','d_nom','d_dir','d_loc','r_nom','r_nif'];
+function applyOcr(text){
+ const R=parseDocText(text),filled=[];
+ const w=document.querySelector('.lw'),q=s=>w?w.querySelector(s):null;
+ const snap={f:{},l:null};OCRF.forEach(k=>snap.f[k]=$(k).value);
+ if(w)snap.l={ln:q('.ln').value,lb:q('.lb').value,lt:q('.lt').value,lp:q('.lp').value,la:q('.la').checked,lu:q('.lu').value,ld:q('.ld').value,lh:q('.lh').value,lg:q('.lg').value,lk:q('.lk').value};
+ ocrUndo=snap;
+ const put=(el,v)=>{v=String(v==null?'':v).trim();if(!el||!v||el.value.trim())return false;el.value=v;el.classList.add('ocr');return true;};
+ const setF=(id,v)=>{if(put($(id),v))filled.push(LAB[id]||id);};
+ [['c','c_nom','c_nif',['c_dir']],['t','t_nom','t_nif',[]],['r','r_nom','r_nif',[]]].forEach(([g,nom,nif,ex])=>{const f=R.nif[g];if(!f)return;
+  setF(nif,f.nif);const key=nrm(f.nif);
+  for(const [n,p] of Object.entries(CLD.prof[g]||{})){if(p&&nrm(p[nif]||'')===key){setF(nom,n);ex.forEach(k=>{if(typeof p[k]==='string')setF(k,p[k]);});break;}}
+  setF(nom,f.name);if(g==='c'&&f.dir)setF('c_dir',f.dir);});
+ setF('t_mat',R.mat);setF('t_rem',R.rem);
+ if(R.o){setF('o_nom',R.o.name);setF('o_dir',R.o.dir);setF('o_loc',R.o.loc);}
+ if(R.d){setF('d_nom',R.d.name);setF('d_dir',R.d.dir);setF('d_loc',R.d.loc);}
+ if(w){
+  if(!q('.ln').value.trim()&&!q('.lp').value){
+   if(put(q('.ln'),R.desc))filled.push('Descripción de la mercancía');
+   if(R.peso&&put(q('.lp'),String(R.peso)))filled.push('Peso bruto');
+   if(put(q('.lb'),R.bul))filled.push('Nº de bultos');
+   if(put(q('.lt'),R.tb))filled.push('Tipo de bulto');}
+  if(R.un&&!q('.la').checked&&!q('.lu').value){
+   q('.la').checked=true;w.querySelector('.adr').hidden=false;put(q('.lu'),R.un);
+   const a=look('ad',R.un)||{};put(q('.ld'),a.ds||R.ds);put(q('.lh'),a.pl||R.pl);put(q('.lk'),a.tn||R.tn);
+   const ge=a.ge||R.ge;if(ge&&!q('.lg').value)q('.lg').value=ge;if(a.cat&&!q('.lcat').value)q('.lcat').value=a.cat;
+   filled.push('Datos ADR (revisa y añade la cantidad)');}}
+ const miss=[];['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(id=>{if(!$(id).value.trim())miss.push([id,LAB[id]||id]);});
+ if(w){if(!q('.ln').value.trim())miss.push([q('.ln').id,'Descripción de la mercancía']);if(!q('.lp').value)miss.push([q('.lp').id,'Peso bruto']);}
+ let html=filled.length?'<p class="ok">Rellenado automáticamente (marcado en amarillo, revísalo): '+esc([...new Set(filled)].join(', '))+'. Solo se rellena la primera línea de mercancía.</p>':'<p class="er">No he podido reconocer datos útiles. Prueba con otra foto (más luz, de frente, sin reflejos) o escríbelos a mano.</p>';
+ if(R.fecha)html+='<p>Fecha detectada en el documento: '+esc(R.fecha.split('-').reverse().join('/'))+'. Indica tú la fecha y hora de inicio del servicio.</p>';
+ if(miss.length)html+='<p>Faltan por completar: '+miss.map(([id,l])=>'<button class="s" data-focus="'+esc(id)+'">'+esc(l)+'</button>').join(' ')+'</p>';
+ html+='<button class="s" id="ocrundo">Deshacer lectura</button><details><summary>Texto reconocido</summary><textarea readonly rows="8" aria-label="Texto reconocido">'+esc(text)+'</textarea></details>';
+ $('ocrres').innerHTML=html;}
+function ocrRevert(){if(!ocrUndo)return;
+ Object.entries(ocrUndo.f).forEach(([k,v])=>{$(k).value=v;$(k).classList.remove('ocr');});
+ const w=document.querySelector('.lw'),s=ocrUndo.l;
+ if(w&&s){const q=x=>w.querySelector(x);q('.ln').value=s.ln;q('.lb').value=s.lb;q('.lt').value=s.lt;q('.lp').value=s.lp;q('.la').checked=s.la;q('.lu').value=s.lu;q('.ld').value=s.ld;q('.lh').value=s.lh;q('.lg').value=s.lg;q('.lk').value=s.lk;
+  w.querySelector('.adr').hidden=!s.la;['.ln','.lb','.lt','.lp','.lu','.ld','.lh','.lg','.lk'].forEach(x=>q(x).classList.remove('ocr'));}
+ ocrUndo=null;$('ocrres').innerHTML='';$('ocrst').textContent='Lectura deshecha.';}
+async function scanPick(inp){
+ const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ const say=t=>{$('ocrst').textContent=t;};$('ocrres').innerHTML='';
+ try{say('Preparando la imagen…');const cv=await prepImage(f);
+  say('Cargando el motor de lectura (la primera vez descarga varios MB)…');await loadTess();
+  const wk=await Tesseract.createWorker(TESS.lang,1,{langPath:TESS.langPath,logger:m=>{if(m.status)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
+  say('Leyendo el documento…');const r=await wk.recognize(cv);await wk.terminate();
+  say('Lectura terminada. Revisa los datos marcados en amarillo.');applyOcr((r.data&&r.data.text)||'');
+ }catch(e){say('');log('No se pudo leer el documento: '+e.message,'er');}}
+$('ocrres').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b){const el=$(b.dataset.focus);if(el){el.scrollIntoView({block:'center'});el.focus();}return;}if(e.target.id==='ocrundo')ocrRevert();});
+document.addEventListener('input',e=>{if(e.target&&e.target.classList)e.target.classList.remove('ocr');});
 
 /* ---------- Recordar tras generar ---------- */
 async function remember(){
