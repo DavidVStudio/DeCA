@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -71,7 +71,7 @@
 <main>
 <p class="note">Resolución de 5/6/2026 (BOE-A-2026-12784). Numeración AAAAMMDD-XXX con reserva previa, QR automático, subida a GitHub y verificación de la URL. El DeCA debe generarse y subirse <b>antes del inicio del servicio</b> y conservarse al menos un año. Los campos con * son obligatorios.</p>
 <div id="sri" class="note" role="status" hidden></div>
-<p class="note">Búsqueda en línea (opcional): los botones «Buscar…» y «Proponer…» consultan servicios externos (VIES de la Comisión Europea y OpenStreetMap) solo al pulsarlos y solo con datos de empresas, nunca de personas físicas. Lo que propongan aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.</p>
+<p class="note">Búsqueda de datos faltantes (opcional): el botón «Buscar datos que faltan» de cada apartado mira primero tu catálogo y, si hace falta, consulta servicios externos (VIES de la Comisión Europea, GLEIF y OpenStreetMap) según lo que ya hayas rellenado: parte del NIF/CIF, del nombre o de la dirección. Solo se consulta al pulsarlo y solo con datos de empresas, nunca de personas físicas. Lo que encuentre aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.</p>
 
 
 
@@ -103,15 +103,18 @@
 <fieldset><legend>Datos complementarios del transporte</legend><details><summary>Mostrar / ocultar datos complementarios (opcional)</summary><div class="g" id="gp"></div></details></fieldset>
 
 <fieldset><legend>Mercancías peligrosas (ADR): datos del documento</legend>
- <p class="note">Solo se aplica si alguna línea está marcada como mercancía peligrosa. El documento de transporte del ADR (5.4.1) exige, entre otros datos: por cada materia, nº ONU, designación oficial, peligro, grupo de embalaje y código de túnel; nº y descripción de bultos; cantidad total; y expedidor y destinatario con su dirección. Confirma el contenido con tu consejero de seguridad ADR.</p>
- <label><input type="checkbox" id="adr_ex"> Acogida a la exención 1.1.3.6 (requiere categoría de transporte en todas las líneas; máximo 1000 puntos; no admite categoría 0)</label>
- <label><input type="checkbox" id="adr_ins"> Se han entregado al conductor las instrucciones escritas ADR (5.4.3)</label>
+ <p class="note">Solo se aplica si alguna línea está marcada como mercancía peligrosa. Esta herramienta imprime los datos que le indicas (nº ONU, designación, peligro, grupo de embalaje, código de túnel, bultos, cantidad, expedidor y destinatario con dirección), pero <b>no decide</b> si algo procede ni resuelve todos los supuestos del ADR. No cubre, entre otros: embalajes vacíos sin limpiar, tramos marítimos o aéreos, exigencias por clase o disposición especial, ni el grado de llenado de cisternas (RD 97/2014, art. 43: se indica en % y no aplica a gases de la clase 2). Revisa el resultado con tu consejero de seguridad ADR.</p>
+ <label><input type="checkbox" id="adr_ex"> Aplicar la exención 1.1.3.6 (cantidad por unidad de transporte). Se imprime la cantidad total y el valor calculado por categoría. Usa kg de masa neta para sólidos, litros para líquidos y kg de masa bruta para objetos (consulta el 1.1.3.6.3 para el resto). El cálculo es orientativo y no decide la exención.</label>
+ <label for="adr_mx">Menciones ADR adicionales que correspondan (texto libre; no sustituye la comprobación de cada supuesto)</label><textarea id="adr_mx" rows="2" maxlength="400"></textarea>
+ <label><input type="checkbox" id="adr_ins"> Confirmo que el conductor llevará a bordo las instrucciones escritas ADR (5.4.3) y su identificación con foto (1.10.1.4). Esta web no las genera ni las sustituye; sin esta confirmación no se emite un documento con mercancías peligrosas.</label>
 </fieldset>
 
 <fieldset><legend>Opciones del documento y protección de datos</legend>
  <label for="sus">Sustituye al DeCA nº (solo si es una modificación de datos o un cambio de vehículo durante el servicio; el original se conserva)</label><input id="sus" placeholder="20261018-001" autocomplete="off" maxlength="13">
- <label><input type="checkbox" class="lock" id="inc_pd"> Incluir DNI y teléfono del conductor en el PDF (no exigidos por la norma; el PDF es accesible para quien tenga el enlace)</label>
- <label for="g_dpo">Contacto para ejercer derechos de protección de datos (email o teléfono; obligatorio si incluyes DNI/teléfono)</label><input id="g_dpo" autocomplete="off" maxlength="120">
+ <label><input type="checkbox" id="sig_on" checked> Incluir recuadros de sello y firma para la copia impresa (opcional; no son requisito del DeCA)</label>
+ <label><input type="checkbox" class="lock" id="inc_pd"> Incluir datos del conductor en el PDF (nombre, DNI/NIE y teléfono: no los exige la norma y el PDF es accesible para quien tenga el enlace)</label>
+ <div id="drv" hidden><div class="g" id="gh"></div>
+  <label for="g_dpo">Contacto para ejercer derechos de protección de datos (email o teléfono; obligatorio si rellenas DNI o teléfono)</label><input id="g_dpo" autocomplete="off" maxlength="120"></div>
  <label><input type="checkbox" id="foreign"> Permitir identificadores no españoles (no validar formato de NIF/DNI)</label>
 </fieldset>
 
@@ -177,10 +180,11 @@ if(Object.values(SRI).some(v=>!v)){const b=$('sri');b.hidden=false;b.textContent
 /* ---------- Formulario ---------- */
 const FORM={
  gc:[['c_nom','Nombre o denominación social *',1],['c_nif','NIF / CIF *',1],['c_dir','Domicilio *',1]],
- gt:[['t_nom','Nombre o denominación social *',1],['t_nif','NIF / CIF *',1],['t_mat','Matrícula del vehículo (tractor) *',1],['t_rem','Matrícula del remolque / semirremolque (si es conjunto articulado)'],['f_srv','Fecha y hora previstas de inicio del servicio *',1,'type="datetime-local"'],['h_nom','Nombre del conductor'],['h_dni','DNI/NIE del conductor'],['h_tel','Teléfono del conductor',0,'type="tel" autocomplete="tel"']],
+ gt:[['t_nom','Nombre o denominación social *',1],['t_nif','NIF / CIF *',1],['t_mat','Matrícula del vehículo (tractor) *',1],['t_rem','Matrícula del remolque / semirremolque (si es conjunto articulado)'],['f_srv','Fecha y hora previstas de inicio del servicio *',1,'type="datetime-local"']],
+ gh:[['h_nom','Nombre del conductor'],['h_dni','DNI/NIE del conductor'],['h_tel','Teléfono del conductor',0,'type="tel" autocomplete="tel"']],
  go:[['o_nom','Lugar / empresa de origen *',1],['o_dir','Dirección'],['o_loc','C.P. y población']],
- gd:[['d_nom','Lugar / empresa de destino *',1],['d_dir','Dirección'],['d_loc','C.P. y población'],['r_nom','Destinatario (nombre o razón social)'],['r_nif','NIF / CIF del destinatario']],
- gp:[['x_nom','Expedidor, si es distinto del cargador (nombre y dirección)'],['ins','Instrucciones del cargador'],['res','Reservas / observaciones al recibir la mercancía']]};
+ gd:[['d_nom','Lugar / empresa de destino *',1],['d_dir','Dirección'],['d_loc','C.P. y población']],
+ gp:[['r_nom','Destinatario (nombre o razón social)'],['r_nif','NIF / CIF del destinatario'],['x_nom','Expedidor, si es distinto del cargador (nombre y dirección)'],['ins','Instrucciones del cargador'],['res','Reservas / observaciones al recibir la mercancía']]};
 const LAB={};
 Object.entries(FORM).forEach(([g,fs])=>{$(g).innerHTML=fs.map(([id,lab,req,ex])=>{LAB[id]=lab.replace(' *','');ex=ex||'';
  return '<div><label for="'+id+'">'+lab+'</label><input id="'+id+'" maxlength="150" '+(req?'required aria-required="true" ':'')+(ex.includes('autocomplete')?'':'autocomplete="off" ')+ex+'></div>';}).join('');});
@@ -194,6 +198,7 @@ function setLock(on){document.querySelectorAll('.lock').forEach(c=>c.disabled=on
 async function unlockSettings(){try{if((await sha($('adm').value))===ADMIN_HASH){setLock(false);$('adm').value='';}else log('Contraseña de ajustes incorrecta.','er');}catch(e){log('No se pudo comprobar la contraseña: '+e.message,'er');}}
 ['g_rnd','sync_on','sync_o','sync_d'].forEach(id=>$(id).checked=true);
 setLock(true);
+$('inc_pd').addEventListener('change',()=>{$('drv').hidden=!$('inc_pd').checked;});
 
 /* ---------- Memoria: catálogo en DeCA-datos (solo datos no personales) ---------- */
 ['deca_loc','deca_loc_ts','deca_mem_on'].forEach(k=>store.del(k)); /* limpia memoria local de versiones anteriores */
@@ -329,7 +334,7 @@ function addLine(){const n=++lineN,d=document.createElement('div');d.className='
  '<div><label for="lq_'+n+'">Cantidad total *</label><input id="lq_'+n+'" class="lq" type="number" min="0" step="any"></div>'+
  '<div><label for="lm_'+n+'">Unidad de la cantidad *</label><select id="lm_'+n+'" class="lm"><option>kg (masa bruta)</option><option>kg (masa neta)</option><option>L (volumen)</option><option>kg (NEQ, explosivos)</option></select></div>'+
  '<div><label for="lcat_'+n+'">Categoría de transporte (1.1.3.6)</label><select id="lcat_'+n+'" class="lcat"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>'+
- '</div><label><input type="checkbox" class="lev"> Peligrosa para el medio ambiente</label><label><input type="checkbox" class="lwt"> Residuo</label></div>';
+ '</div><label><input type="checkbox" class="lev" id="le_'+n+'"> Peligrosa para el medio ambiente (mención adicional 5.4.1.1.18; no procede para UN 3077 ni UN 3082)</label><label><input type="checkbox" class="lwt" id="lw_'+n+'"> Residuo (se antepone «RESIDUO» a la designación)</label></div>';
  $('lines').appendChild(d);}
 addLine();
 $('lines').addEventListener('change',e=>{const t=e.target,w=t.closest('.lw');if(!w)return;const set=(s,v)=>{const el=w.querySelector(s);if(el&&!el.value&&typeof v==='string')el.value=v;};
@@ -430,21 +435,24 @@ async function check(){
 }
 
 /* ---------- Lectura y validación ---------- */
-const FACT={1:50,2:3,3:1,4:0};
-let lastPts=0;
+const FACT={1:50,2:3,3:1,4:0},NOTEA=['0081','0082','0084','0241','0331','0332','0482','1005','1017'];
+let lastPts=0,lastCats={};
 function readForm(upload){
  if(upload){const p=document.querySelector('.prop');if(p)vErr(p.id,'Confirma o descarta los datos propuestos (en azul) antes de generar el documento.');}
  ['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(k=>{if(!$(k).value.trim())vErr(k,'Campo obligatorio (art. 6 Orden FOM/2861/2012): '+LAB[k]+'.');});
  if(!$('foreign').checked){
   ['c_nif','t_nif'].forEach(k=>{if(!nifOk($(k).value))vErr(k,'El NIF de '+(k==='c_nif'?'cargador':'transportista')+' no es un NIF/CIF válido (formato o dígito de control).');});
   if($('r_nif').value.trim()&&!nifOk($('r_nif').value))vErr('r_nif','El NIF del destinatario no es válido.');
-  if($('h_dni').value.trim()&&!dniNie($('h_dni').value))vErr('h_dni','El DNI/NIE del conductor no es válido.');}
- if($('h_tel').value.trim()&&!/^[+\d][\d\s().-]{6,19}$/.test($('h_tel').value.trim()))vErr('h_tel','Teléfono no válido.');
+}
+ if($('inc_pd').checked){
+  if(!$('foreign').checked&&$('h_dni').value.trim()&&!dniNie($('h_dni').value))vErr('h_dni','El DNI/NIE del conductor no es válido.');
+  if($('h_tel').value.trim()&&!/^[+\d][\d\s().-]{6,19}$/.test($('h_tel').value.trim()))vErr('h_tel','Teléfono no válido.');
+  if(($('h_dni').value.trim()||$('h_tel').value.trim())&&!$('g_dpo').value.trim())vErr('g_dpo','Indica un contacto para ejercer derechos de protección de datos o vacía el DNI y el teléfono del conductor.');}
  const start=new Date($('f_srv').value);if(isNaN(start))vErr('f_srv','Fecha y hora de inicio no válidas.');
  if(upload&&start.getTime()<Date.now())vErr('f_srv','El DeCA debe generarse antes del inicio efectivo del servicio (Resolución, apartado primero.2). Indica una fecha y hora futuras.');
  if($('sus').value.trim()&&!/^\d{8}-\d{3}$/.test($('sus').value.trim()))vErr('sus','El nº del DeCA sustituido debe tener el formato AAAAMMDD-XXX.');
- if($('inc_pd').checked&&!$('g_dpo').value.trim())vErr('g_dpo','Indica un contacto para ejercer derechos de protección de datos, o desmarca la inclusión de DNI y teléfono.');
- const lines=[];let pts=0,anyAdr=false;
+
+ lastCats={};const lines=[];let pts=0,anyAdr=false;
  document.querySelectorAll('.lw').forEach(w=>{const q=s=>w.querySelector(s),n=q('.ln'),b=q('.lb'),t=q('.lt'),p=q('.lp'),c=q('.lc');
   if(!(n.value.trim()||b.value||t.value.trim()||p.value||c.value.trim()))return;
   if(!n.value.trim())vErr(n.id,'Cada línea necesita descripción.');
@@ -458,16 +466,19 @@ function readForm(upload){
    if(!pl.value.trim())vErr(pl.id,'Indica el peligro (clase y riesgos subsidiarios).');
    if(!tn.value.trim())vErr(tn.id,'Indica el código de restricción en túneles (o «-» si no procede).');
    const qv=parseFloat(qt.value);if(!(qv>0&&isFinite(qv)))vErr(qt.id,'Indica la cantidad total de la materia (mayor que 0).');
+   const un4=(normUN(u.value).match(/\d{4}/)||[''])[0];
+   if(q('.lev').checked&&['3077','3082'].includes(un4))vErr(q('.lev').id,'UN 3077 y UN 3082: la mención «peligroso para el medio ambiente» ya forma parte de la designación; desmarca la casilla.');
    if($('adr_ex').checked){
     if(cat.value==='')vErr(cat.id,'La exención 1.1.3.6 exige indicar la categoría de transporte en todas las líneas ADR.');
     if(cat.value==='0')vErr(cat.id,'Las materias de categoría de transporte 0 no pueden acogerse a la exención 1.1.3.6.');
-    pts+=qv*FACT[+cat.value];}
+    const fac=(+cat.value===1&&NOTEA.includes(un4))?20:FACT[+cat.value],val=qv*fac,cc=cat.value;lastCats[cc]=lastCats[cc]||{q:[],v:0,f:[]};lastCats[cc].q.push(qv+' '+S(mu.value));lastCats[cc].v+=val;if(!lastCats[cc].f.includes(fac))lastCats[cc].f.push(fac);pts+=val;}
    Ln.adr={u:normUN(u.value),ds:S(ds.value.trim()),pl:S(pl.value.trim()),ge:ge.value,tn:S(tn.value.trim()),q:String(qv),mu:S(mu.value),cat:cat.value,env:q('.lev').checked,wst:q('.lwt').checked};}
   lines.push(Ln);});
  if(!lines.length)vErr($('lines').querySelector('.ln').id,'Añade al menos una línea de mercancía.');
  if(anyAdr){
   if(!$('c_dir').value.trim())vErr('c_dir','ADR 5.4.1: indica el domicilio del cargador/expedidor.');
   if(!$('d_dir').value.trim())vErr('d_dir','ADR 5.4.1: indica la dirección del destinatario (dirección del destino).');
+  if(upload&&!$('adr_ins').checked)vErr('adr_ins','ADR: confirma que el conductor llevará las instrucciones escritas (5.4.3) y su identificación con foto (1.10.1.4) antes de emitir el documento.');
   if($('adr_ex').checked&&pts>1000)vErr('adr_ex','La suma de puntos ('+Math.round(pts*100)/100+') supera 1000: no puede acogerse a la exención 1.1.3.6.');}
  lastPts=Math.round(pts*100)/100;
  return lines;}
@@ -507,40 +518,49 @@ async function buildPdf(code,url,lines,now,preview){
   d.setFont('helvetica','normal');d.setFontSize(8.5);ink(INK);let yy=y+13.5;b.ls.flat().forEach(t=>{d.text(t,x+4,yy);yy+=4.1;});};
  const pair=(a,b)=>{const A=prep(...a,87),B=prep(...b,87),h=Math.max(A.h,B.h);need(h+4);draw(A,L,h);draw(B,R-87,h);y+=h+4;};
  const full=(title,rows,tint)=>{const A=prep(title,rows,W,tint);need(A.h+4);draw(A,L,A.h);y+=A.h+4;};
- const cond=[['Conductor',g('h_nom')]];if(inc)cond.push(['DNI/NIE conductor',g('h_dni')],['Teléfono conductor',g('h_tel')]);
+ const cond=inc?[['Conductor',g('h_nom')],['DNI/NIE conductor',g('h_dni')],['Teléfono conductor',g('h_tel')]]:[];
  pair(['CARGADOR CONTRACTUAL',[['Nombre',g('c_nom')],['NIF',g('c_nif')],['Domicilio',g('c_dir')]]],
       ['TRANSPORTISTA EFECTIVO',[['Nombre',g('t_nom')],['NIF',g('t_nif')],['Matrícula',g('t_mat')],...(g('t_rem')?[['Remolque/semirremolque',g('t_rem')]]:[]),...cond]]);
  pair(['ORIGEN',[['Lugar',g('o_nom')],['Dirección',g('o_dir')],['C.P. / población',g('o_loc')],['Fecha de realización del transporte',dt]]],
-      ['DESTINO (entrega)',[['Lugar',g('d_nom')],['Dirección',g('d_dir')],['C.P. / población',g('d_loc')],['Destinatario',g('r_nom')],['NIF destinatario',g('r_nif')]]]);
- const cx=[L,L+24,L+96,L+114,L+146,R];
- const th=()=>{fill(NAVY);d.rect(L,y,W,6.8,'F');d.setFont('helvetica','bold');d.setFontSize(7.5);ink(WHITE);
-  ['CÓDIGO','DESCRIPCIÓN / NATURALEZA','BULTOS','TIPO DE BULTO','PESO BRUTO (kg)'].forEach((t,i)=>d.text(t,cx[i]+2,y+4.6));y+=6.8;};
+      ['DESTINO (entrega)',[['Lugar',g('d_nom')],['Dirección',g('d_dir')],['C.P. / población',g('d_loc')],...(g('r_nom')?[['Destinatario',g('r_nom')]]:[]),...(g('r_nif')?[['NIF destinatario',g('r_nif')]]:[])]]);
+ const hasC=lines.some(l=>l.c),hasB=lines.some(l=>l.b),hasT=lines.some(l=>l.t);
+ const cols=[];if(hasC)cols.push(['c','CÓDIGO',24]);cols.push(['n','DESCRIPCIÓN / NATURALEZA',0]);if(hasB)cols.push(['b','BULTOS',18]);if(hasT)cols.push(['t','TIPO DE BULTO',32]);cols.push(['p','PESO BRUTO (kg)',34]);
+ const fixed=cols.reduce((s,c)=>s+c[2],0);cols.forEach(c=>{if(c[0]==='n')c[2]=W-fixed;});
+ const cx=[L];cols.forEach(c=>cx.push(cx[cx.length-1]+c[2]));cx[cx.length-1]=R;
+ const th=()=>{fill(NAVY);d.rect(L,y,W,6.8,'F');d.setFont('helvetica','bold');d.setFontSize(7.5);ink(WHITE);cols.forEach((c,i)=>d.text(c[1],cx[i]+2,y+4.6));y+=6.8;};
  need(24);th();
  let tb=0,tp=0;
  lines.forEach(l=>{d.setFont('helvetica','normal');d.setFontSize(9);
-  const lc=d.splitTextToSize(l.c||'—',20),ls=d.splitTextToSize(l.n,68),lt=d.splitTextToSize(l.t||'—',28),h=Math.max(7,Math.max(lc.length,ls.length,lt.length)*4.3+3);
+  const cell={c:l.c||'—',n:l.n,b:String(l.b||'—'),t:l.t||'—',p:String(l.p)};
+  const parts=cols.map((c,i)=>d.splitTextToSize(cell[c[0]],cx[i+1]-cx[i]-4)),h=Math.max(7,Math.max(...parts.map(p=>p.length))*4.3+3);
   let s1=null,s2=null,ah=0;
   if(l.adr){const a=l.adr;d.setFont('helvetica','bold');d.setFontSize(8);
-   s1=d.splitTextToSize(a.u+', '+a.ds+', '+a.pl+(a.ge?', '+a.ge:'')+', '+a.tn,W-6);
+   const dsx=(a.wst&&!/\b(residuos?|desechos?)\b/i.test(a.ds))?'RESIDUO '+a.ds:a.ds;
+   s1=d.splitTextToSize(a.u.replace(/^UN/,'UN ')+', '+dsx+', '+a.pl+(a.ge?', GE '+a.ge:'')+', '+a.tn,W-6);
    d.setFont('helvetica','normal');
-   s2=d.splitTextToSize('Bultos: '+(l.b||'—')+' '+(l.t||'')+' · Cantidad total: '+a.q+' '+a.mu+(a.cat!==''?' · Categoría de transporte: '+a.cat:'')+(a.env?' · PELIGROSO PARA EL MEDIO AMBIENTE':'')+(a.wst?' · RESIDUO':''),W-6);
+   s2=d.splitTextToSize('Bultos: '+(l.b?l.b+' '+(l.t||''):'—')+' · Cantidad total: '+a.q+' '+a.mu+(a.cat!==''?' · Categoría de transporte: '+a.cat:'')+((a.env&&!['UN3077','UN3082'].includes(a.u))?' · PELIGROSO PARA EL MEDIO AMBIENTE':''),W-6);
    ah=(s1.length+s2.length)*3.8+3;}
   if(y+h+ah>270){d.addPage();hdr(false);th();}
   stroke(LINE);d.setLineWidth(.25);fill(WHITE);d.setFont('helvetica','normal');d.setFontSize(9);ink(INK);
-  d.rect(L,y,W,h);[1,2,3,4].forEach(i=>d.line(cx[i],y,cx[i],y+h));
-  d.text(lc,cx[0]+2,y+5);d.text(ls,cx[1]+2,y+5);d.text(String(l.b||'—'),cx[2]+2,y+5);d.text(lt,cx[3]+2,y+5);d.text(String(l.p),cx[4]+2,y+5);
+  d.rect(L,y,W,h);for(let i=1;i<cols.length;i++)d.line(cx[i],y,cx[i],y+h);
+  parts.forEach((p,i)=>d.text(p,cx[i]+2,y+5));
   tb+=parseFloat(l.b)||0;tp+=parseFloat(l.p)||0;y+=h;
   if(l.adr){fill([255,244,242]);stroke([240,179,171]);d.rect(L,y,W,ah,'FD');fill([217,72,59]);d.rect(L,y,1.4,ah,'F');
    d.setFontSize(8);ink([110,20,10]);d.setFont('helvetica','bold');d.text(s1,L+3,y+4);d.setFont('helvetica','normal');ink(INK);d.text(s2,L+3,y+4+s1.length*3.8);y+=ah;}});
- need(8);fill(KT);stroke(LINE);d.setLineWidth(.25);d.rect(L,y,W,7,'FD');[1,2,3,4].forEach(i=>d.line(cx[i],y,cx[i],y+7));
- d.setFont('helvetica','bold');d.setFontSize(9);ink(NAVY);
- d.text('TOTAL',cx[1]+2,y+5);d.text(String(tb||'—'),cx[2]+2,y+5);d.text(String(Math.round(tp*1000)/1000),cx[4]+2,y+5);y+=11;
+ if(lines.length>1){need(8);fill(KT);stroke(LINE);d.setLineWidth(.25);d.rect(L,y,W,7,'FD');for(let i=1;i<cols.length;i++)d.line(cx[i],y,cx[i],y+7);
+  d.setFont('helvetica','bold');d.setFontSize(9);ink(NAVY);
+  const ni=cols.findIndex(c=>c[0]==='n'),bi=cols.findIndex(c=>c[0]==='b'),pi=cols.findIndex(c=>c[0]==='p');
+  d.text('TOTAL',cx[ni]+2,y+5);if(bi>=0)d.text(String(tb||'—'),cx[bi]+2,y+5);d.text(String(Math.round(tp*1000)/1000),cx[pi]+2,y+5);y+=11;}else y+=4;
  if(anyAdr){
   const rows=[['Expedidor',g('x_nom')||(g('c_nom')+', '+g('c_dir'))],['Destinatario',(g('r_nom')||g('d_nom'))+', '+g('d_dir')+(g('d_loc')?', '+g('d_loc'):'')]];
-  if($('adr_ex').checked)rows.push(['Exención 1.1.3.6','Carga que no excede los límites exentos según el 1.1.3.6. Puntos totales: '+lastPts+' (máximo 1000)']);
-  rows.push(['Instrucciones escritas (ADR 5.4.3)',$('adr_ins').checked?'entregadas al conductor':'pendientes de entregar al conductor']);
+  if($('adr_ex').checked){rows.push(['Exención 1.1.3.6','Aplicación prevista (ADR 5.4.1.1.1 f, nota 1): cantidad total y valor calculado por categoría de transporte.']);
+   Object.keys(lastCats).sort().forEach(k=>{const c=lastCats[k];rows.push(['Categoría '+k,'cantidad total: '+c.q.join(' + ')+' · valor calculado: '+Math.round(c.v*100)/100+' (factor '+c.f.join('/')+')']);});
+   rows.push(['Valor total calculado',lastPts+' (máximo 1000)']);}
+  if(g('adr_mx'))rows.push(['Menciones adicionales',g('adr_mx')]);
+  rows.push(['Documentación ADR a bordo',$('adr_ins').checked?'el transportista confirma que el conductor lleva las instrucciones escritas (5.4.3) y su identificación con foto (1.10.1.4); esta web no las genera ni las sustituye':'pendiente de confirmar por el transportista (instrucciones escritas 5.4.3 e identificación con foto 1.10.1.4)']);
   full('INFORMACIÓN ADR · MERCANCÍAS PELIGROSAS',rows,[[255,224,220],[140,30,20]]);}
  {const rows=[];if(!anyAdr&&g('x_nom'))rows.push(['Expedidor',g('x_nom')]);if(g('ins'))rows.push(['Instrucciones del cargador',g('ins')]);if(g('res'))rows.push(['Reservas / observaciones',g('res')]);if($('obs').value.trim())rows.push(['Observaciones',g('obs')]);if(rows.length)full('DATOS COMPLEMENTARIOS',rows);}
+ if($('sig_on').checked){
  need(52);
  d.setFont('helvetica','bold');d.setFontSize(8.5);ink(NAVY);d.text('SELLO Y FIRMA (copia impresa)',L,y+3);y+=6;
  [['Cargador contractual',g('c_nom'),g('c_nif'),L],['Transportista efectivo',g('t_nom'),g('t_nif'),L+61],['Destinatario (recibí)',g('r_nom')||g('d_nom'),g('r_nif'),L+122]].forEach(([t,nom,nif,x])=>{
@@ -548,17 +568,17 @@ async function buildPdf(code,url,lines,now,preview){
   d.setFont('helvetica','bold');d.setFontSize(7.5);const tw=d.getTextWidth(t)+6;fill(KT);d.roundedRect(x+2.5,y+2.5,tw,5.2,2.6,2.6,'F');ink(NAVY);d.text(t,x+5.5,y+6.1);
   d.setFont('helvetica','normal');ink(MUT);d.setFontSize(7.5);
   const nl=d.splitTextToSize('Nombre: '+(nom||'—'),52).slice(0,3);d.text(nl,x+3,y+12);
-  d.text('NIF: '+(nif||'—'),x+3,y+12+nl.length*3.3);
+  if(nif||x<L+100)d.text('NIF: '+(nif||'—'),x+3,y+12+nl.length*3.3);
   stroke(LINE);d.line(x+4,y+35,x+54,y+35);d.setFontSize(6.3);d.text('Firma y sello',x+4,y+38.3);});
  y+=44;need(30);
  d.setFont('helvetica','normal');d.setFontSize(8);ink(INK);d.text('Ejemplares (Orden FOM/2861/2012, art. 8):',L,y);
- stroke(MUT);d.setLineWidth(.3);[['Cargador contractual',L+62],['Transportista efectivo (a bordo del vehículo)',L+100]].forEach(([t,x])=>{d.rect(x,y-2.8,3,3);d.text(t,x+4.5,y);});y+=7;
- d.setFontSize(7);ink(MUT);
- const cl=d.splitTextToSize('Los sellos y firmas son opcionales y solo figuran en la copia impresa. No son requisito del DeCA y las anotaciones manuscritas no modifican el documento digital: cualquier modificación se realiza mediante un nuevo DeCA.',W);d.text(cl,L,y);y+=cl.length*3+3;
+ stroke(MUT);d.setLineWidth(.3);[['Cargador contractual',L+62],['Transportista efectivo (a bordo del vehículo)',L+100]].forEach(([t,x])=>{d.rect(x,y-2.8,3,3);d.text(t,x+4.5,y);});y+=7;}
+ need(14);d.setFontSize(7);ink(MUT);
+ const cl=d.splitTextToSize(($('sig_on').checked?'Los sellos y firmas son opcionales y solo figuran en la copia impresa; no son requisito del DeCA. ':'')+'Las anotaciones manuscritas en la copia impresa no modifican el DeCA digital: cualquier modificación se realiza mediante un nuevo DeCA.',W);d.text(cl,L,y);y+=cl.length*3+3;
  d.setFontSize(8);ink(INK);
  if(preview){ink([170,0,0]);d.text('VISTA PREVIA: este documento no tiene URL ni QR y no es válido como DeCA.',L,y);y+=6;}
  else{d.text('Documento original en línea (el QR dirige a esta URL de descarga directa):',L,y);y+=4;ink([23,74,156]);const ul=d.splitTextToSize(url,W);d.text(ul,L,y);y+=ul.length*3.6+3;}
- if(inc){need(14);d.setFontSize(6.5);ink(MUT);
+ if(inc&&(g('h_dni')||g('h_tel'))){need(14);d.setFontSize(6.5);ink(MUT);
   d.text(d.splitTextToSize('Protección de datos: los datos personales del conductor se tratan para cumplir el control administrativo del transporte (Ley 9/2025 y Orden FOM/2861/2012) y se conservan un año. Responsable: '+g('c_nom')+' (NIF '+g('c_nif')+'). Ejercicio de derechos y consultas: '+g('g_dpo')+'.',W),L,y);}
  const np=d.getNumberOfPages();
  for(let p=1;p<=np;p++){d.setPage(p);stroke(LINE);d.setLineWidth(.3);d.line(L,286,R,286);d.setFont('helvetica','normal');d.setFontSize(7);ink(MUT);
@@ -726,8 +746,8 @@ async function scanPick(inp){
 $('ocrres').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b){const el=$(b.dataset.focus);if(el){el.scrollIntoView({block:'center'});el.focus();}return;}if(e.target.id==='ocrundo')ocrRevert();});
 document.addEventListener('input',e=>{if(e.target&&e.target.classList)e.target.classList.remove('ocr');});
 
-/* ---------- Búsqueda en línea de datos faltantes (VIES y OpenStreetMap) ---------- */
-const LK={vies:'https://ec.europa.eu/taxation_customs/vies/rest-service/check-vat-number',nom:'https://nominatim.openstreetmap.org/search',viesWeb:'https://ec.europa.eu/taxation_customs/vies/#/vat-validation'};
+/* ---------- Búsqueda de datos faltantes (catálogo, VIES, GLEIF y OpenStreetMap) ---------- */
+const LK={vies:'https://ec.europa.eu/taxation_customs/vies/rest-service/check-vat-number',nom:'https://nominatim.openstreetmap.org/search',gleif:'https://api.gleif.org/api/v1/lei-records',viesWeb:'https://ec.europa.eu/taxation_customs/vies/#/vat-validation'};
 const EU=['AT','BE','BG','CY','CZ','DE','DK','EE','EL','FI','FR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK','XI'];
 /*LK-PURE-START*/
 function parseVat(raw){const u=String(raw).toUpperCase().replace(/[\s.-]/g,'');
@@ -739,13 +759,20 @@ function fmtVies(s){if(s==null)return '';s=String(s).trim();if(!s||/^-+$/.test(s
 function candFrom(r){const a=(r&&r.address)||{},road=a.road||a.pedestrian||a.footway||a.path||'',street=[road,a.house_number].filter(Boolean).join(' ');
  const city=a.city||a.town||a.village||a.municipality||a.county||'',loc=[a.postcode,city].filter(Boolean).join(' ');
  return {street,loc,label:[street,loc].filter(Boolean).join(', ')};}
+function gleifCand(rec){const e=(rec&&rec.attributes&&rec.attributes.entity)||{},nm=(e.legalName&&e.legalName.name)||'',a=e.legalAddress||{};
+ const street=(Array.isArray(a.addressLines)?a.addressLines:[]).filter(Boolean).join(', '),loc=[a.postalCode,a.city].filter(Boolean).join(' '),cc=String(a.country||'').toUpperCase();
+ const reg=String(e.registeredAs||'').toUpperCase().replace(/[\s.-]/g,''),nif=(cc==='ES'&&cifOk(reg))?nrm(reg):'',addr=[street,loc].filter(Boolean).join(', ');
+ return {name:nm,addr,cc,nif,label:[nm,[a.city,cc].filter(Boolean).join(', ')].filter(Boolean).join(' · ')+(nif?' ('+nif+')':'')};}
 /*LK-PURE-END*/
 const VMAP={c:['c_nom','c_nif','c_dir','cargador'],t:['t_nom','t_nif',null,'transportista'],r:['r_nom','r_nif',null,'destinatario']};
-const AMAP={c:{nom:'c_nom',dir:'c_dir',loc:null},o:{nom:'o_nom',dir:'o_dir',loc:'o_loc'},d:{nom:'d_nom',dir:'d_dir',loc:'d_loc'}};
-const LKROWS={gc:[['vies:c','Buscar datos en VIES'],['addr:c','Proponer domicilio (OpenStreetMap)']],gt:[['vies:t','Buscar datos en VIES']],go:[['addr:o','Proponer dirección y C.P. (OpenStreetMap)']],gd:[['addr:d','Proponer dirección y C.P. del destino (OpenStreetMap)'],['vies:r','Buscar destinatario en VIES']]};
-Object.entries(LKROWS).forEach(([cid,bs])=>$(cid).insertAdjacentHTML('afterend','<div class="lkrow">'+bs.map(([k,t])=>'<button type="button" class="s q" data-lk="'+k+'">'+t+'</button>').join('')+'<div class="lkst" role="status" aria-live="polite"></div></div>'));
-let LKC=null,nomT=0;
-function lkSay(st,html){st.innerHTML=html;}
+const AMAP={o:{nom:'o_nom',dir:'o_dir',loc:'o_loc'},d:{nom:'d_nom',dir:'d_dir',loc:'d_loc'}};
+const LBLG={c:'Cargador',t:'Transportista',r:'Destinatario',o:'Origen',d:'Destino'};
+const LKROWS={gc:['c'],gt:['t'],go:['o'],gd:['d'],gp:['r']};
+Object.entries(LKROWS).forEach(([cid,gs])=>$(cid).insertAdjacentHTML('afterend','<div class="lkrow"><button type="button" class="s q" data-fill="'+gs.join(',')+'">Buscar datos que faltan</button><div class="lkst" role="status" aria-live="polite"></div></div>'));
+let LKC={},LKN=0,nomT=0;
+const P=s=>'<p>'+s+'</p>',ER=s=>'<p class="er">'+s+'</p>',OK=s=>'<p class="ok">'+s+'</p>';
+function addCands(type,g,list){const k='k'+(++LKN);LKC[k]={type,g,list};return k;}
+function candBtns(k,list){return list.map((c,i)=>'<button type="button" class="s q" data-cand="'+k+':'+i+'">'+esc(c.label)+'</button>').join(' ');}
 function propose(id,v,src){v=String(v==null?'':v).trim();const el=$(id);if(!el||!v||el.value.trim())return false;
  el.value=v;el.classList.add('prop');el.classList.remove('ocr');
  let box=el.parentNode.querySelector('.pact[data-for="'+id+'"]');if(box)box.remove();
@@ -753,60 +780,91 @@ function propose(id,v,src){v=String(v==null?'':v).trim();const el=$(id);if(!el||
  box.innerHTML='<span>Propuesto · '+esc(src)+'</span><button type="button" class="s" data-pa="ok" aria-label="Confirmar dato propuesto">Confirmar</button><button type="button" class="x" data-pa="no" aria-label="Descartar dato propuesto">Descartar</button>';
  el.insertAdjacentElement('afterend',box);return true;}
 function clearProp(el,discard){el.classList.remove('prop');const b=el.parentNode.querySelector('.pact[data-for="'+el.id+'"]');if(b)b.remove();if(discard)el.value='';}
-async function lookupVies(g,st){
- const m=VMAP[g],nifEl=$(m[1]),nif=nifEl.value.trim();
- if(!nif)return lkSay(st,'<p class="er">Introduce primero el NIF/CIF del '+m[3]+'.</p>');
- const id=parseVat(nif);
- if(!id)return lkSay(st,'<p class="er">Solo se consulta VIES con CIF de empresa españoles o con números de IVA de la UE (p. ej. FR12345678901).</p>');
- if(id.skip)return lkSay(st,'<p class="er">Ese identificador corresponde a una persona física: no se envía a servicios externos.</p>');
+const viesFail=()=>ER('No se pudo consultar VIES desde el navegador (el servicio puede no admitir consultas desde esta página). Compruébalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.');
+
+/* 1) Catálogo propio: en ambos sentidos (NIF → nombre y domicilio; nombre → NIF y domicilio) */
+function catEntity(g){const m=VMAP[g],nif=$(m[1]).value.trim(),name=$(m[0]).value.trim(),got=[];let prof=null,pn=null;
+ if(nif){const key=nrm(nif);for(const [n,p] of Object.entries(CLD.prof[g]||{})){if(key&&p&&nrm(p[m[1]]||'')===key){prof=p;pn=n;break;}}}
+ else if(name){prof=look(g,name);pn=name;}
+ if(!prof)return got;
+ if(!name&&pn&&propose(m[0],pn,'catálogo'))got.push('nombre');
+ if(!nif&&typeof prof[m[1]]==='string'&&propose(m[1],prof[m[1]],'catálogo'))got.push('NIF/CIF');
+ if(m[2]&&typeof prof[m[2]]==='string'&&propose(m[2],prof[m[2]],'catálogo'))got.push('domicilio');
+ return got;}
+/* 2) VIES: NIF/IVA → validez, nombre y domicilio (donde el país los comunica) */
+async function viesEntity(g){
+ const m=VMAP[g],id=parseVat($(m[1]).value.trim());
+ if(!id)return ER('No consulto VIES: solo admite CIF de empresas españolas o números de IVA de la UE (p. ej. FR12345678901).');
+ if(id.skip)return ER('El identificador corresponde a una persona física: no se envía a servicios externos.');
  const nameEl=$(m[0]),body={countryCode:id.cc,vatNumber:id.num};
  if(nameEl.value.trim()&&!nameEl.classList.contains('prop'))body.traderName=nameEl.value.trim();
- lkSay(st,'<p>Consultando VIES…</p>');
- let r;try{r=await fetch(LK.vies,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});}
- catch(e){return lkSay(st,'<p class="er">No se pudo consultar VIES desde el navegador (el servicio puede no admitir consultas desde esta página). Compruébalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.</p>');}
- if(!r.ok)return lkSay(st,'<p class="er">VIES respondió con el error HTTP '+r.status+'. Inténtalo más tarde o consúltalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.</p>');
- let j;try{j=await r.json();}catch(e){return lkSay(st,'<p class="er">Respuesta de VIES no válida.</p>');}
- const ue=String(j.userError||'');
- if(/UNAVAILABLE|TIMEOUT|MAX_CONCURRENT|SERVICE/i.test(ue))return lkSay(st,'<p class="er">El servicio de IVA del país ('+esc(id.cc)+') no está disponible ahora mismo. Inténtalo más tarde.</p>');
- let out='';
- if(j.valid===true){out+='<p class="ok">VIES: el número '+esc(id.cc+id.num)+' figura como válido.</p>';}
- else out+='<p class="er">VIES: el número '+esc(id.cc+id.num)+' no figura como válido (no implica que la empresa no exista: puede no estar dado de alta como operador intracomunitario).</p>';
+ let r;try{r=await fetch(LK.vies,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});}catch(e){return viesFail();}
+ if(!r.ok)return ER('VIES respondió con el error HTTP '+r.status+'. Inténtalo más tarde o consúltalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.');
+ let j;try{j=await r.json();}catch(e){return ER('Respuesta de VIES no válida.');}
+ if(/UNAVAILABLE|TIMEOUT|MAX_CONCURRENT|SERVICE/i.test(String(j.userError||'')))return ER('El servicio de IVA del país ('+esc(id.cc)+') no está disponible ahora mismo. Inténtalo más tarde.');
+ let out=j.valid===true?OK('VIES: el número '+esc(id.cc+id.num)+' figura como válido.'):ER('VIES: el número '+esc(id.cc+id.num)+' no figura como válido (no implica que la empresa no exista: puede no estar dada de alta como operador intracomunitario).');
  if(body.traderName&&j.traderNameMatch){const tm=String(j.traderNameMatch).toUpperCase();
-  if(tm==='VALID')out+='<p class="ok">El nombre introducido coincide con el registrado.</p>';
-  else if(tm==='INVALID')out+='<p class="er">El nombre introducido NO coincide con el registrado para ese número. Revísalo.</p>';}
+  if(tm==='VALID')out+=OK('El nombre introducido coincide con el registrado.');else if(tm==='INVALID')out+=ER('El nombre introducido NO coincide con el registrado para ese número. Revísalo.');}
  const name=fmtVies(j.name),addr=fmtVies(j.address),got=[];
- if(j.valid===true){
-  if(propose(m[0],name,'VIES'))got.push('nombre');
-  if(m[2]&&propose(m[2],addr,'VIES'))got.push('domicilio');
-  if(!name&&!addr)out+='<p>'+esc(id.cc==='ES'?'España':'Ese país')+' no comunica el nombre ni la dirección a través de VIES: solo se confirma que el número es válido.</p>';}
- if(got.length)out+='<p>Propuesto en azul: '+got.join(' y ')+'. Confírmalo o descártalo en el campo. Fuente: VIES (Comisión Europea).</p>';
- lkSay(st,out);}
-async function lookupAddr(g,st){
- const m=AMAP[g];
- if(g==='c'){if(!cifOk($('c_nif').value))return lkSay(st,'<p class="er">Solo se buscan domicilios de empresas (CIF). Para personas físicas no se envía ningún dato a servicios externos.</p>');}
- else if(!looksCompany($(m.nom).value))return lkSay(st,'<p class="er">Solo se buscan direcciones de empresas: la denominación debe incluir S.L., S.A., etc. Para personas físicas no se envía ningún dato a servicios externos.</p>');
- const dir=$(m.dir).value.trim(),loc=m.loc?$(m.loc).value.trim():'',nom=$(m.nom).value.trim();
- if(dir&&(m.loc?loc:true))return lkSay(st,'<p>No faltan datos: la dirección'+(m.loc?' y el C.P./población':'')+' ya están rellenos.</p>');
+ if(j.valid===true){if(propose(m[0],name,'VIES'))got.push('nombre');if(m[2]&&propose(m[2],addr,'VIES'))got.push('domicilio');
+  if(!name&&!addr)out+=P(esc(id.cc==='ES'?'España':'Ese país')+' no comunica el nombre ni la dirección a través de VIES: solo se confirma que el número es válido.');}
+ if(got.length)out+=P('Propuesto en azul: '+got.join(' y ')+'. Fuente: VIES (Comisión Europea).');
+ return out;}
+/* 3) GLEIF: nombre → CIF y domicilio (solo empresas con código LEI, normalmente grandes) */
+async function gleifEntity(g){
+ const m=VMAP[g],name=$(m[0]).value.trim();
+ if(!looksCompany(name))return ER('Para buscar por nombre, la denominación debe incluir la forma jurídica (S.L., S.A., etc.). Con personas físicas no se consulta ningún servicio externo.');
+ const p=new URLSearchParams({'filter[entity.legalName]':name,'page[size]':'8'});if(!$('foreign').checked)p.set('filter[entity.legalAddress.country]','ES');
+ let r;try{r=await fetch(LK.gleif+'?'+p.toString());}catch(e){return ER('No se pudo consultar GLEIF desde el navegador ('+esc(e.message)+').');}
+ if(!r.ok)return ER('GLEIF respondió con el error HTTP '+r.status+'.');
+ let j;try{j=await r.json();}catch(e){return ER('Respuesta de GLEIF no válida.');}
+ const list=(j&&Array.isArray(j.data)?j.data:[]).map(gleifCand).filter(c=>c.name);
+ if(!list.length)return P('No he encontrado esa empresa en GLEIF, que solo recoge empresas con código LEI (normalmente grandes). Para el resto no hay una fuente pública gratuita que convierta un nombre en CIF: escríbelo una vez y quedará en tu catálogo para la próxima.');
+ const k=addCands('gleif',g,list);
+ return P('Empresas encontradas. Elige una para proponer su CIF y domicilio (quedará en azul hasta que lo confirmes):')+candBtns(k,list)+P('<small>Fuente: GLEIF (Global Legal Entity Identifier Foundation).</small>');}
+async function entityFill(g){
+ const m=VMAP[g];let out='';const got=catEntity(g);
+ if(got.length)out+=P('Del catálogo, propuesto en azul: '+got.join(', ')+'.');
+ const miss=!$(m[0]).value.trim()||!$(m[1]).value.trim()||(m[2]&&!$(m[2]).value.trim());
+ if(!miss)return out+(got.length?'':P('No faltan datos del '+m[3]+'.'));
+ if($(m[1]).value.trim())out+=await viesEntity(g);
+ else if($(m[0]).value.trim())out+=await gleifEntity(g);
+ else out+=ER('Escribe el NIF/CIF o el nombre del '+m[3]+' para poder buscar.');
+ return out;}
+/* 4) Lugares: catálogo y OpenStreetMap (dirección ↔ C.P. y población) */
+async function placeFill(g){
+ const m=AMAP[g],nom=$(m.nom).value.trim();let out='';
+ if(nom){const pr=look(g,nom),got=[];if(pr){if(propose(m.dir,pr[m.dir],'catálogo'))got.push('dirección');if(propose(m.loc,pr[m.loc],'catálogo'))got.push('C.P. y población');}
+  if(got.length)out+=P('Del catálogo, propuesto en azul: '+got.join(' y ')+'.');}
+ const dir=$(m.dir).value.trim(),loc=$(m.loc).value.trim();
+ if(dir&&loc)return out+(out?'':P('No faltan datos de '+(g==='o'?'origen':'destino')+'.'));
+ if(!nom)return out+ER('Escribe el nombre de la empresa de '+(g==='o'?'origen':'destino')+' para poder buscar.');
+ if(!looksCompany(nom))return out+ER('Solo se buscan direcciones de empresas: la denominación debe incluir S.L., S.A., etc. Para personas físicas no se envía ningún dato a servicios externos.');
  const q=dir?[dir,loc].filter(Boolean).join(', '):[nom,loc].filter(Boolean).join(', ');
- if(!dir&&!loc&&g!=='c')return lkSay(st,'<p class="er">Indica al menos la población o parte de la dirección para poder buscar.</p>');
- lkSay(st,'<p>Buscando en OpenStreetMap…</p>');
+ if(!dir&&!loc)return out+ER('Indica al menos la población o parte de la dirección para poder buscar.');
  const wait=nomT+1100-Date.now();if(wait>0)await sleep(wait);nomT=Date.now();
  let r;try{r=await fetch(LK.nom+'?'+new URLSearchParams({q,format:'jsonv2',addressdetails:'1',limit:'4','accept-language':'es'}).toString(),{headers:{Accept:'application/json'}});}
- catch(e){return lkSay(st,'<p class="er">No se pudo consultar OpenStreetMap ('+esc(e.message)+').</p>');}
- if(!r.ok)return lkSay(st,'<p class="er">OpenStreetMap respondió con el error HTTP '+r.status+'.</p>');
- let arr;try{arr=await r.json();}catch(e){return lkSay(st,'<p class="er">Respuesta no válida de OpenStreetMap.</p>');}
+ catch(e){return out+ER('No se pudo consultar OpenStreetMap ('+esc(e.message)+').');}
+ if(!r.ok)return out+ER('OpenStreetMap respondió con el error HTTP '+r.status+'.');
+ let arr;try{arr=await r.json();}catch(e){return out+ER('Respuesta no válida de OpenStreetMap.');}
  const cands=(Array.isArray(arr)?arr:[]).map(candFrom).filter(c=>c.label);
- if(!cands.length)return lkSay(st,'<p>No he encontrado propuestas para «'+esc(q)+'». Prueba con más datos (calle y población).</p>');
- LKC={g,list:cands};
- lkSay(st,'<p>Propuestas (elige una; quedará en azul hasta que la confirmes):</p>'+cands.map((c,i)=>'<button type="button" class="s q" data-cand="'+i+'">'+esc(c.label)+'</button>').join(' ')+'<p><small>Datos © colaboradores de OpenStreetMap.</small></p>');}
-function applyCand(b){if(!LKC)return;const c=LKC.list[+b.dataset.cand],m=AMAP[LKC.g];if(!c)return;const got=[];
- if(LKC.g==='c'){if(propose(m.dir,c.label,'OpenStreetMap'))got.push('domicilio');}
- else{if(propose(m.dir,c.street,'OpenStreetMap'))got.push('dirección');if(propose(m.loc,c.loc,'OpenStreetMap'))got.push('C.P. y población');}
- const st=b.closest('.lkst');if(st)st.insertAdjacentHTML('beforeend','<p>'+(got.length?'Propuesto en azul: '+got.join(' y ')+'. Confírmalo o descártalo en el campo.':'No había campos vacíos que rellenar con esta propuesta.')+'</p>');}
+ if(!cands.length)return out+P('No he encontrado propuestas para «'+esc(q)+'». Prueba con más datos (calle y población).');
+ const k=addCands('osm',g,cands);
+ return out+P('Propuestas de dirección (elige una; quedará en azul hasta que la confirmes):')+candBtns(k,cands)+P('<small>Datos © colaboradores de OpenStreetMap.</small>');}
+async function fillMissing(gs,st){let out='';
+ for(const g of gs){st.innerHTML=out+P('Buscando datos de '+LBLG[g].toLowerCase()+'…');
+  let part;try{part=VMAP[g]?await entityFill(g):await placeFill(g);}catch(e){part=ER(esc(e.message));}
+  out+='<p><b>'+LBLG[g]+'</b></p>'+part;}
+ st.innerHTML=out;}
+function applyCand(b){const [k,i]=String(b.dataset.cand).split(':'),C=LKC[k];if(!C)return;const c=C.list[+i];if(!c)return;const got=[];let note='';
+ if(C.type==='osm'){const m=AMAP[C.g];if(propose(m.dir,c.street,'OpenStreetMap'))got.push('dirección');if(propose(m.loc,c.loc,'OpenStreetMap'))got.push('C.P. y población');}
+ else{const m=VMAP[C.g];if(c.nif&&propose(m[1],c.nif,'GLEIF'))got.push('CIF');if(m[2]&&c.addr&&propose(m[2],c.addr,'GLEIF'))got.push('domicilio');
+  if(!c.nif)note=' El registro no incluye un CIF español verificable.';}
+ const st=b.closest('.lkst');if(st)st.insertAdjacentHTML('beforeend',P((got.length?'Propuesto en azul: '+got.join(' y ')+'. Confírmalo o descártalo en el campo.':'No había campos vacíos que rellenar con esta propuesta.')+note));}
 document.addEventListener('click',e=>{
- const b=e.target.closest&&e.target.closest('[data-lk]');
- if(b){const [kind,g]=b.dataset.lk.split(':'),st=b.closest('.lkrow').querySelector('.lkst');b.disabled=true;
-  (kind==='vies'?lookupVies(g,st):lookupAddr(g,st)).catch(err=>lkSay(st,'<p class="er">'+esc(err.message)+'</p>')).finally(()=>{b.disabled=false;});return;}
+ const f=e.target.closest&&e.target.closest('[data-fill]');
+ if(f){const st=f.closest('.lkrow').querySelector('.lkst');f.disabled=true;
+  fillMissing(f.dataset.fill.split(','),st).catch(err=>{st.innerHTML=ER(esc(err.message));}).finally(()=>{f.disabled=false;});return;}
  const c=e.target.closest&&e.target.closest('[data-cand]');if(c){applyCand(c);return;}
  const a=e.target.closest&&e.target.closest('[data-pa]');
  if(a){const box=a.closest('.pact'),el=box&&$(box.dataset.for);if(el)clearProp(el,a.dataset.pa==='no');}});
