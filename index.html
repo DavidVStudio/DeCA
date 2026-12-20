@@ -4,39 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0A1F44">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
- body{font-family:system-ui,sans-serif;max-width:940px;margin:0 auto;padding:16px;background:#f6f7f9;color:#1b1f24}
- h1{font-size:1.4rem} fieldset{background:#fff;border:1px solid #d5d9df;border-radius:8px;margin:14px 0;padding:12px 16px}
- legend{font-weight:600;padding:0 6px} label{display:block;font-size:.85rem;margin:8px 0 2px}
- input,textarea,select{width:100%;box-sizing:border-box;padding:7px;border:1px solid #6b7280;border-radius:6px;font:inherit;background:#fff}
- input[type=checkbox]{width:auto;margin-right:6px}
- :focus-visible{outline:3px solid #0b5fff;outline-offset:2px}
+ :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15.5px;line-height:1.5;background:var(--bg);color:var(--ink)}
+ .top{background:var(--navy);color:#fff;border-bottom:4px solid var(--kiwi)}
+ .top .wrap{max-width:960px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;gap:14px}
+ .top h1{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+ .top p{margin:2px 0 0;font-size:.85rem;color:#c8d6f2}
+ main{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+ fieldset{background:#fff;border:1px solid var(--line);border-radius:16px;margin:16px 0;padding:14px 18px 16px;box-shadow:0 1px 2px rgba(10,31,68,.05),0 8px 22px rgba(10,31,68,.05)}
+ legend{font-weight:700;font-size:.9rem;color:var(--navy);padding:3px 14px;border-radius:999px;background:var(--kiwit);border:1px solid #c9e58f}
+ label{display:block;font-size:.8rem;font-weight:600;color:#33426a;margin:10px 0 3px;letter-spacing:.01em}
+ input,textarea,select{width:100%;padding:9px 11px;border:1px solid #9fb0cf;border-radius:10px;font:inherit;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
+ input:hover,textarea:hover,select:hover{border-color:var(--navy2)}
+ input:focus,textarea:focus,select:focus{border-color:var(--navy)}
+ input[type=checkbox]{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--navy)}
+ textarea{resize:vertical}
+ :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
  [aria-invalid=true]{border:2px solid #b3261e}
- .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
- .l{display:grid;grid-template-columns:1fr 3fr 1fr 1.4fr 1fr auto;gap:8px;align-items:end;margin:6px 0}
- .lw{border:1px solid #d5d9df;border-radius:6px;padding:8px;margin:10px 0}
- .adr{background:#fff3f1;border:1px solid #e3a59f;border-radius:6px;padding:8px;margin-top:6px}
- button{padding:10px 16px;border:0;border-radius:6px;background:#0b5fff;color:#fff;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
- button:disabled{opacity:.6} button.s{background:#4b5563} button.x{background:#b3261e;padding:8px 10px}
- .note{font-size:.82rem;color:#333;background:#fff8e1;border:1px solid #d9b94c;border-radius:6px;padding:8px 10px}
- #log div{margin:3px 0} #log{margin-top:12px;font-size:.9rem;word-break:break-all;line-height:1.5} .ok{color:#0a6b2a} .er{color:#a8201a}
- details summary{cursor:pointer;font-weight:600}
- .ocr{background:#fff7cc !important}
- #ocrres p{margin:6px 0} #ocrres textarea{font-size:.8rem}
+ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+ a{color:#174a9c}
+ .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}
+ .l{display:grid;grid-template-columns:1fr 3fr 1fr 1.4fr 1fr auto;gap:10px;align-items:end;margin:6px 0}
+ .lw{background:#f8fafd;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
+ .adr{background:#fff4f2;border:1px solid #f0b3ab;border-left:4px solid #d9483b;border-radius:12px;padding:10px 12px;margin-top:8px}
+ button{padding:10px 20px;border:0;border-radius:999px;background:var(--kiwi);color:var(--navy);font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0;box-shadow:0 1px 2px rgba(10,31,68,.18);transition:background .15s,transform .05s}
+ button:hover{background:var(--kiwid)} button:active{transform:translateY(1px)}
+ button:disabled{opacity:.55;cursor:not-allowed}
+ button.s{background:var(--navy);color:#fff} button.s:hover{background:var(--navy2)}
+ button.x{background:#fff;color:#a8201a;border:1px solid #e3a59f;padding:8px 12px;box-shadow:none} button.x:hover{background:#fdecea}
+ .note{font-size:.84rem;color:#1f2f55;background:#eef3fc;border:1px solid #c9d6ee;border-left:4px solid var(--kiwi);border-radius:12px;padding:10px 14px;margin:12px 0}
+ #sri{background:#fff8e1;border-color:#ecd48a;border-left-color:#d9a400}
+ #log{margin-top:14px;font-size:.92rem;word-break:break-all}
+ #log div{margin:4px 0;padding:6px 12px;border-radius:10px;background:#eef3fc}
+ #log div:empty{display:none}
+ #log .ok{background:#f0fadb;color:#2c5f00} #log .er{background:#fdecea;color:#a8201a}
+ .ok{color:#2c5f00} .er{color:#a8201a}
+ details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+ details summary:hover{color:var(--navy2)}
+ .ocr{background:#fff3b0 !important}
+ .prop{background:#e3efff !important;border:1.5px dashed #2f6bd0 !important}
+ .pact{font-size:.76rem;margin:4px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:#1c4a99}
+ .pact button{padding:4px 12px;margin:0;font-size:.76rem}
+ .lkrow{margin-top:10px} .lkst{font-size:.86rem;margin-top:6px} .lkst p{margin:4px 0}
+ button.q{padding:7px 14px;font-size:.82rem}
+ #ocrres p{margin:8px 0} #ocrres textarea{font-size:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+ small{color:var(--muted)}
+ @media (max-width:720px){
+  .top h1{font-size:1.15rem}
+  fieldset{padding:12px 14px 14px;border-radius:14px}
+  .l{grid-template-columns:1fr 1fr}.l>div:nth-child(2){grid-column:1/-1}.l>button{grid-column:1/-1;justify-self:end}
+  button{padding:12px 20px}
+ }
+ @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+ <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8EE53F"/><path d="M12 9h11l6 6v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#0A1F44"/><path d="M15.5 22l3.2 3.2 6.3-7.4" fill="none" stroke="#8EE53F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div><h1>Documento de transporte</h1><p>Generador de DeCA · ADR · QR verificable</p></div>
+</div></header>
 <main>
-<h1>Generador de DeCA / documento de transporte / ADR</h1>
 <p class="note">Resolución de 5/6/2026 (BOE-A-2026-12784). Numeración AAAAMMDD-XXX con reserva previa, QR automático, subida a GitHub y verificación de la URL. El DeCA debe generarse y subirse <b>antes del inicio del servicio</b> y conservarse al menos un año. Los campos con * son obligatorios.</p>
 <div id="sri" class="note" role="status" hidden></div>
+<p class="note">Búsqueda en línea (opcional): los botones «Buscar…» y «Proponer…» consultan servicios externos (VIES de la Comisión Europea y OpenStreetMap) solo al pulsarlos y solo con datos de empresas, nunca de personas físicas. Lo que propongan aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.</p>
 
 
 
 <fieldset><legend>Escanear documento (albarán, CMR…)</legend>
- <p class="note">Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo que lea queda marcado en amarillo para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). No se leen datos del conductor.</p>
+ <p class="note">Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo que lea queda marcado en amarillo para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). Reconoce documentos en español, inglés, francés, alemán y chino (elige el idioma). No se leen datos del conductor.</p>
+ <div style="max-width:440px"><label for="ocrLang">Idioma del documento</label>
+ <select id="ocrLang"><option value="spa+eng+fra+deu">Español, inglés, francés y alemán</option><option value="chi_sim+eng">中文 · Chino simplificado (+ inglés)</option><option value="chi_tra+eng">中文 · Chino tradicional (+ inglés)</option></select></div>
  <button class="s" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
  <button class="s" onclick="$('imgFile').click()">Elegir imagen existente…</button>
  <input type="file" id="camFile" accept="image/*" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
@@ -391,6 +433,7 @@ async function check(){
 const FACT={1:50,2:3,3:1,4:0};
 let lastPts=0;
 function readForm(upload){
+ if(upload){const p=document.querySelector('.prop');if(p)vErr(p.id,'Confirma o descarta los datos propuestos (en azul) antes de generar el documento.');}
  ['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(k=>{if(!$(k).value.trim())vErr(k,'Campo obligatorio (art. 6 Orden FOM/2861/2012): '+LAB[k]+'.');});
  if(!$('foreign').checked){
   ['c_nif','t_nif'].forEach(k=>{if(!nifOk($(k).value))vErr(k,'El NIF de '+(k==='c_nif'?'cargador':'transportista')+' no es un NIF/CIF válido (formato o dígito de control).');});
@@ -433,82 +476,94 @@ function readForm(upload){
 async function buildPdf(code,url,lines,now,preview){
  const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});
  const L=15,R=195,W=R-L;let y=0;const qr=preview?null:qrImg(url,8);
+ const NAVY=[10,31,68],KIWI=[142,229,63],KT=[234,247,201],LINE=[213,222,238],INK=[15,28,58],MUT=[79,95,128],WHITE=[255,255,255];
+ const fill=c=>d.setFillColor(c[0],c[1],c[2]),stroke=c=>d.setDrawColor(c[0],c[1],c[2]),ink=c=>d.setTextColor(c[0],c[1],c[2]);
  const inc=$('inc_pd').checked,sus=$('sus').value.trim(),anyAdr=lines.some(l=>l.adr);
  const dt=new Date($('f_srv').value).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'});
  const qo=g('o_nom')+(g('o_loc')?' · '+g('o_loc'):''),qd=g('d_nom')+(g('d_loc')?' · '+g('d_loc'):'');
- const clip=(s,n)=>{const a=d.splitTextToSize(String(s),40);return a.length>n?[...a.slice(0,n-1),a[n-1].slice(0,-3)+'...']:a;};
+ const clip=(s,n)=>{const a=d.splitTextToSize(String(s),38);return a.length>n?[...a.slice(0,n-1),a[n-1].slice(0,-3)+'...']:a;};
  const hdr=(first)=>{
-  if(qr)d.addImage(qr,'PNG',R-35,8,30,30);else{d.setDrawColor(200,0,0);d.rect(R-35,8,30,30);d.setFontSize(8);d.setTextColor(200,0,0);d.text('SIN QR',R-20,24,{align:'center'});}
-  let ty=41.5;d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(7);d.text('DeCA Nº '+code,R-20,ty,{align:'center'});ty+=3;
-  d.setFont('helvetica','normal');d.setFontSize(6.5);
-  [['Origen: ',qo],['Destino: ',qd]].forEach(([k,v])=>{clip(k+v,2).forEach(t=>{d.text(t,R-40,ty);ty+=2.7;});});
-  d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(18);d.text(anyAdr?'DOCUMENTO DE TRANSPORTE · ADR':'DOCUMENTO DE TRANSPORTE',L,20);
-  d.setFontSize(9);d.text(anyAdr?'Documento de transporte de mercancías peligrosas por carretera (ADR 5.4.1)':'Documento electrónico de control administrativo (DeCA)',L,26);
-  d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(80);
-  d.text('DeCA · Orden FOM/2861/2012 · Resolución de 5 de junio de 2026',L,30.5);
-  d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(12);d.text('Nº '+code,L,36.5);
-  d.setFont('helvetica','normal');d.setFontSize(8.5);
-  if(first){d.text('Emisión: '+now.toLocaleString('es-ES')+'    Fecha de realización del transporte: '+dt,L,41);
-   if(sus){d.setTextColor(170,0,0);d.text('Sustituye y anula el DeCA nº '+sus+' (conservado a efectos de trazabilidad)',L,45);d.setTextColor(0);}}
-  d.setDrawColor(120);d.line(L,57,R,57);y=61;};
+  fill(NAVY);d.rect(0,0,210,34,'F');fill(KIWI);d.rect(0,34,210,1.4,'F');
+  fill(KIWI);d.roundedRect(L,9,12,12,3,3,'F');stroke(NAVY);d.setLineWidth(1);d.lines([[2.2,2.2],[3.8,-4.6]],L+3.2,15.6,[1,1],'S');
+  ink(WHITE);d.setFont('helvetica','bold');d.setFontSize(16);d.text(anyAdr?'DOCUMENTO DE TRANSPORTE · ADR':'DOCUMENTO DE TRANSPORTE',L+17,16);
+  d.setFont('helvetica','normal');d.setFontSize(8.5);ink([200,214,242]);d.text(anyAdr?'Mercancías peligrosas por carretera (ADR 5.4.1) · DeCA':'Documento electrónico de control administrativo (DeCA)',L+17,22);
+  d.setFontSize(7.5);d.text('Orden FOM/2861/2012 · Resolución de 5 de junio de 2026',L+17,27);
+  fill(WHITE);stroke(LINE);d.setLineWidth(.3);d.roundedRect(R-42,6,42,54,3,3,'FD');
+  if(qr)d.addImage(qr,'PNG',R-37,9,32,32);else{stroke([200,0,0]);d.rect(R-37,9,32,32);d.setFontSize(8);ink([200,0,0]);d.text('SIN QR',R-21,26,{align:'center'});}
+  let ty=44.5;ink(NAVY);d.setFont('helvetica','bold');d.setFontSize(7);d.text('DeCA Nº '+code,R-21,ty,{align:'center'});ty+=3.2;
+  d.setFont('helvetica','normal');d.setFontSize(6.3);ink(INK);
+  [['Origen: ',qo],['Destino: ',qd]].forEach(([k,v])=>{clip(k+v,2).forEach(t=>{d.text(t,R-40,ty);ty+=2.6;});});
+  ink(NAVY);d.setFont('helvetica','bold');d.setFontSize(13);d.text('Nº '+code,L,44);
+  d.setFont('helvetica','normal');d.setFontSize(8.5);ink(INK);
+  if(first){d.text('Emisión: '+now.toLocaleString('es-ES')+'    Fecha de realización del transporte: '+dt,L,50);
+   if(sus){ink([170,0,0]);d.text('Sustituye y anula el DeCA nº '+sus+' (conservado a efectos de trazabilidad)',L,54.5);}}
+  d.setLineWidth(.3);y=64;};
  hdr(true);
  const need=h=>{if(y+h>278){d.addPage();hdr(false);}};
- const prep=(title,rows,w)=>{const ls=rows.map(([k,v])=>d.splitTextToSize(k+': '+(v&&String(v).trim()?v:'—'),w-6));return{title,ls,w,h:8+ls.flat().length*4.1+2};};
- const draw=(b,x,h)=>{d.setDrawColor(120);d.setLineWidth(.25);d.rect(x,y,b.w,h);d.setFillColor(232,236,241);d.rect(x,y,b.w,6,'FD');
-  d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(0);d.text(b.title,x+3,y+4.2);
-  d.setFont('helvetica','normal');d.setFontSize(8.5);let yy=y+10.5;b.ls.flat().forEach(t=>{d.text(t,x+3,yy);yy+=4.1;});};
+ const prep=(title,rows,w,tint)=>{const ls=rows.map(([k,v])=>d.splitTextToSize(k+': '+(v&&String(v).trim()?v:'—'),w-8));return{title,ls,w,tint,h:14+ls.flat().length*4.1+2};};
+ const draw=(b,x,h)=>{stroke(LINE);d.setLineWidth(.3);fill(WHITE);d.roundedRect(x,y,b.w,h,2.5,2.5,'FD');
+  d.setFont('helvetica','bold');d.setFontSize(7.5);const tw=d.getTextWidth(b.title)+7;
+  fill(b.tint?b.tint[0]:KT);d.roundedRect(x+3,y+2.8,tw,5.6,2.8,2.8,'F');ink(b.tint?b.tint[1]:NAVY);d.text(b.title,x+6.5,y+6.6);
+  d.setFont('helvetica','normal');d.setFontSize(8.5);ink(INK);let yy=y+13.5;b.ls.flat().forEach(t=>{d.text(t,x+4,yy);yy+=4.1;});};
  const pair=(a,b)=>{const A=prep(...a,87),B=prep(...b,87),h=Math.max(A.h,B.h);need(h+4);draw(A,L,h);draw(B,R-87,h);y+=h+4;};
- const full=(title,rows)=>{const A=prep(title,rows,W);need(A.h+4);draw(A,L,A.h);y+=A.h+4;};
+ const full=(title,rows,tint)=>{const A=prep(title,rows,W,tint);need(A.h+4);draw(A,L,A.h);y+=A.h+4;};
  const cond=[['Conductor',g('h_nom')]];if(inc)cond.push(['DNI/NIE conductor',g('h_dni')],['Teléfono conductor',g('h_tel')]);
  pair(['CARGADOR CONTRACTUAL',[['Nombre',g('c_nom')],['NIF',g('c_nif')],['Domicilio',g('c_dir')]]],
       ['TRANSPORTISTA EFECTIVO',[['Nombre',g('t_nom')],['NIF',g('t_nif')],['Matrícula',g('t_mat')],...(g('t_rem')?[['Remolque/semirremolque',g('t_rem')]]:[]),...cond]]);
  pair(['ORIGEN',[['Lugar',g('o_nom')],['Dirección',g('o_dir')],['C.P. / población',g('o_loc')],['Fecha de realización del transporte',dt]]],
       ['DESTINO (entrega)',[['Lugar',g('d_nom')],['Dirección',g('d_dir')],['C.P. / población',g('d_loc')],['Destinatario',g('r_nom')],['NIF destinatario',g('r_nif')]]]);
  const cx=[L,L+24,L+96,L+114,L+146,R];
- const th=()=>{d.setFillColor(232,236,241);d.setDrawColor(120);d.rect(L,y,W,6.5,'FD');d.setFont('helvetica','bold');d.setFontSize(8);d.setTextColor(0);
-  ['CÓDIGO','DESCRIPCIÓN / NATURALEZA','BULTOS','TIPO DE BULTO','PESO BRUTO (kg)'].forEach((t,i)=>d.text(t,cx[i]+2,y+4.5));y+=6.5;};
- need(24);th();d.setFont('helvetica','normal');d.setFontSize(9);
+ const th=()=>{fill(NAVY);d.rect(L,y,W,6.8,'F');d.setFont('helvetica','bold');d.setFontSize(7.5);ink(WHITE);
+  ['CÓDIGO','DESCRIPCIÓN / NATURALEZA','BULTOS','TIPO DE BULTO','PESO BRUTO (kg)'].forEach((t,i)=>d.text(t,cx[i]+2,y+4.6));y+=6.8;};
+ need(24);th();
  let tb=0,tp=0;
- lines.forEach(l=>{const lc=d.splitTextToSize(l.c||'—',20),ls=d.splitTextToSize(l.n,68),lt=d.splitTextToSize(l.t||'—',28),h=Math.max(7,Math.max(lc.length,ls.length,lt.length)*4.3+3);
+ lines.forEach(l=>{d.setFont('helvetica','normal');d.setFontSize(9);
+  const lc=d.splitTextToSize(l.c||'—',20),ls=d.splitTextToSize(l.n,68),lt=d.splitTextToSize(l.t||'—',28),h=Math.max(7,Math.max(lc.length,ls.length,lt.length)*4.3+3);
   let s1=null,s2=null,ah=0;
   if(l.adr){const a=l.adr;d.setFont('helvetica','bold');d.setFontSize(8);
-   s1=d.splitTextToSize(a.u+', '+a.ds+', '+a.pl+(a.ge?', '+a.ge:'')+', '+a.tn,W-4);
+   s1=d.splitTextToSize(a.u+', '+a.ds+', '+a.pl+(a.ge?', '+a.ge:'')+', '+a.tn,W-6);
    d.setFont('helvetica','normal');
-   s2=d.splitTextToSize('Bultos: '+(l.b||'—')+' '+(l.t||'')+' · Cantidad total: '+a.q+' '+a.mu+(a.cat!==''?' · Categoría de transporte: '+a.cat:'')+(a.env?' · PELIGROSO PARA EL MEDIO AMBIENTE':'')+(a.wst?' · RESIDUO':''),W-4);
+   s2=d.splitTextToSize('Bultos: '+(l.b||'—')+' '+(l.t||'')+' · Cantidad total: '+a.q+' '+a.mu+(a.cat!==''?' · Categoría de transporte: '+a.cat:'')+(a.env?' · PELIGROSO PARA EL MEDIO AMBIENTE':'')+(a.wst?' · RESIDUO':''),W-6);
    ah=(s1.length+s2.length)*3.8+3;}
   if(y+h+ah>270){d.addPage();hdr(false);th();}
-  d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(0);d.setDrawColor(120);
+  stroke(LINE);d.setLineWidth(.25);fill(WHITE);d.setFont('helvetica','normal');d.setFontSize(9);ink(INK);
   d.rect(L,y,W,h);[1,2,3,4].forEach(i=>d.line(cx[i],y,cx[i],y+h));
   d.text(lc,cx[0]+2,y+5);d.text(ls,cx[1]+2,y+5);d.text(String(l.b||'—'),cx[2]+2,y+5);d.text(lt,cx[3]+2,y+5);d.text(String(l.p),cx[4]+2,y+5);
   tb+=parseFloat(l.b)||0;tp+=parseFloat(l.p)||0;y+=h;
-  if(l.adr){d.setFillColor(255,232,230);d.rect(L,y,W,ah,'FD');d.setFontSize(8);
-   d.setFont('helvetica','bold');d.text(s1,L+2,y+4);d.setFont('helvetica','normal');d.text(s2,L+2,y+4+s1.length*3.8);y+=ah;}});
- need(8);d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(0);d.rect(L,y,W,7);[1,2,3,4].forEach(i=>d.line(cx[i],y,cx[i],y+7));
+  if(l.adr){fill([255,244,242]);stroke([240,179,171]);d.rect(L,y,W,ah,'FD');fill([217,72,59]);d.rect(L,y,1.4,ah,'F');
+   d.setFontSize(8);ink([110,20,10]);d.setFont('helvetica','bold');d.text(s1,L+3,y+4);d.setFont('helvetica','normal');ink(INK);d.text(s2,L+3,y+4+s1.length*3.8);y+=ah;}});
+ need(8);fill(KT);stroke(LINE);d.setLineWidth(.25);d.rect(L,y,W,7,'FD');[1,2,3,4].forEach(i=>d.line(cx[i],y,cx[i],y+7));
+ d.setFont('helvetica','bold');d.setFontSize(9);ink(NAVY);
  d.text('TOTAL',cx[1]+2,y+5);d.text(String(tb||'—'),cx[2]+2,y+5);d.text(String(Math.round(tp*1000)/1000),cx[4]+2,y+5);y+=11;
  if(anyAdr){
   const rows=[['Expedidor',g('x_nom')||(g('c_nom')+', '+g('c_dir'))],['Destinatario',(g('r_nom')||g('d_nom'))+', '+g('d_dir')+(g('d_loc')?', '+g('d_loc'):'')]];
   if($('adr_ex').checked)rows.push(['Exención 1.1.3.6','Carga que no excede los límites exentos según el 1.1.3.6. Puntos totales: '+lastPts+' (máximo 1000)']);
   rows.push(['Instrucciones escritas (ADR 5.4.3)',$('adr_ins').checked?'entregadas al conductor':'pendientes de entregar al conductor']);
-  full('INFORMACIÓN ADR · MERCANCÍAS PELIGROSAS',rows);}
+  full('INFORMACIÓN ADR · MERCANCÍAS PELIGROSAS',rows,[[255,224,220],[140,30,20]]);}
  {const rows=[];if(!anyAdr&&g('x_nom'))rows.push(['Expedidor',g('x_nom')]);if(g('ins'))rows.push(['Instrucciones del cargador',g('ins')]);if(g('res'))rows.push(['Reservas / observaciones',g('res')]);if($('obs').value.trim())rows.push(['Observaciones',g('obs')]);if(rows.length)full('DATOS COMPLEMENTARIOS',rows);}
- need(48);
- d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(0);d.text('SELLO Y FIRMA (copia impresa)',L,y+3);y+=6;
+ need(52);
+ d.setFont('helvetica','bold');d.setFontSize(8.5);ink(NAVY);d.text('SELLO Y FIRMA (copia impresa)',L,y+3);y+=6;
  [['Cargador contractual',g('c_nom'),g('c_nif'),L],['Transportista efectivo',g('t_nom'),g('t_nif'),L+61],['Destinatario (recibí)',g('r_nom')||g('d_nom'),g('r_nif'),L+122]].forEach(([t,nom,nif,x])=>{
-  d.setDrawColor(120);d.rect(x,y,58,34);d.setFont('helvetica','bold');d.setFontSize(8);d.setTextColor(0);d.text(t,x+2,y+4);
-  d.setFont('helvetica','normal');d.setTextColor(60);d.setFontSize(7.5);
-  const nl=d.splitTextToSize('Nombre: '+(nom||'—'),54).slice(0,3);d.text(nl,x+2,y+8.3);
-  d.text('NIF: '+(nif||'—'),x+2,y+8.3+nl.length*3.3);});
- y+=38;need(38);
- d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(0);d.text('Ejemplares (Orden FOM/2861/2012, art. 8):',L,y);
- [['Cargador contractual',L+62],['Transportista efectivo (a bordo del vehículo)',L+100]].forEach(([t,x])=>{d.rect(x,y-2.8,3,3);d.text(t,x+4.5,y);});y+=7;
- d.setFontSize(7);d.setTextColor(80);
+  stroke(LINE);d.setLineWidth(.3);fill(WHITE);d.roundedRect(x,y,58,40,2.5,2.5,'FD');
+  d.setFont('helvetica','bold');d.setFontSize(7.5);const tw=d.getTextWidth(t)+6;fill(KT);d.roundedRect(x+2.5,y+2.5,tw,5.2,2.6,2.6,'F');ink(NAVY);d.text(t,x+5.5,y+6.1);
+  d.setFont('helvetica','normal');ink(MUT);d.setFontSize(7.5);
+  const nl=d.splitTextToSize('Nombre: '+(nom||'—'),52).slice(0,3);d.text(nl,x+3,y+12);
+  d.text('NIF: '+(nif||'—'),x+3,y+12+nl.length*3.3);
+  stroke(LINE);d.line(x+4,y+35,x+54,y+35);d.setFontSize(6.3);d.text('Firma y sello',x+4,y+38.3);});
+ y+=44;need(30);
+ d.setFont('helvetica','normal');d.setFontSize(8);ink(INK);d.text('Ejemplares (Orden FOM/2861/2012, art. 8):',L,y);
+ stroke(MUT);d.setLineWidth(.3);[['Cargador contractual',L+62],['Transportista efectivo (a bordo del vehículo)',L+100]].forEach(([t,x])=>{d.rect(x,y-2.8,3,3);d.text(t,x+4.5,y);});y+=7;
+ d.setFontSize(7);ink(MUT);
  const cl=d.splitTextToSize('Los sellos y firmas son opcionales y solo figuran en la copia impresa. No son requisito del DeCA y las anotaciones manuscritas no modifican el documento digital: cualquier modificación se realiza mediante un nuevo DeCA.',W);d.text(cl,L,y);y+=cl.length*3+3;
- d.setTextColor(0);d.setFontSize(8);
- if(preview){d.setTextColor(170,0,0);d.text('VISTA PREVIA: este documento no tiene URL ni QR y no es válido como DeCA.',L,y);y+=6;}
- else{d.text('Documento original en línea (el QR dirige a esta URL de descarga directa):',L,y);y+=4;d.setTextColor(0,60,160);const ul=d.splitTextToSize(url,W);d.text(ul,L,y);y+=ul.length*3.6+3;}
- if(inc){need(14);d.setFontSize(6.5);d.setTextColor(80);
+ d.setFontSize(8);ink(INK);
+ if(preview){ink([170,0,0]);d.text('VISTA PREVIA: este documento no tiene URL ni QR y no es válido como DeCA.',L,y);y+=6;}
+ else{d.text('Documento original en línea (el QR dirige a esta URL de descarga directa):',L,y);y+=4;ink([23,74,156]);const ul=d.splitTextToSize(url,W);d.text(ul,L,y);y+=ul.length*3.6+3;}
+ if(inc){need(14);d.setFontSize(6.5);ink(MUT);
   d.text(d.splitTextToSize('Protección de datos: los datos personales del conductor se tratan para cumplir el control administrativo del transporte (Ley 9/2025 y Orden FOM/2861/2012) y se conservan un año. Responsable: '+g('c_nom')+' (NIF '+g('c_nif')+'). Ejercicio de derechos y consultas: '+g('g_dpo')+'.',W),L,y);}
- if(preview){for(let p=1;p<=d.getNumberOfPages();p++){d.setPage(p);d.saveGraphicsState();d.setGState(new d.GState({opacity:.2}));
+ const np=d.getNumberOfPages();
+ for(let p=1;p<=np;p++){d.setPage(p);stroke(LINE);d.setLineWidth(.3);d.line(L,286,R,286);d.setFont('helvetica','normal');d.setFontSize(7);ink(MUT);
+  d.text('DeCA Nº '+code+(preview?' (vista previa)':''),L,290);d.text('Página '+p+' de '+np,R,290,{align:'right'});}
+ if(preview){for(let p=1;p<=np;p++){d.setPage(p);d.saveGraphicsState();d.setGState(new d.GState({opacity:.2}));
   d.setFont('helvetica','bold');d.setFontSize(32);d.setTextColor(200,0,0);const t='VISTA PREVIA · NO VÁLIDO',w=d.getTextWidth(t),a=35*Math.PI/180;
   d.text(t,105-(w/2)*Math.cos(a),148+(w/2)*Math.sin(a),{angle:35});d.restoreGraphicsState();}}
  const pdf=await PDFLib.PDFDocument.load(d.output('arraybuffer'),{updateMetadata:false});
@@ -527,7 +582,7 @@ async function verify(url,el){
  const b=document.createElement('button');b.className='s';b.textContent='Reintentar verificación';b.onclick=()=>verify(url,el);el.appendChild(b);}
 
 /* ---------- Escaneo de albarán / CMR con la cámara (OCR en el navegador) ---------- */
-const TESS={lib:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',lang:'spa',langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
+const TESS={lib:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',lang:'spa+eng+fra+deu',langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
 let tessP=null,ocrUndo=null;
 function loadTess(){if(window.Tesseract)return Promise.resolve();
  if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS.lib;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('No se pudo cargar el motor de lectura (sin conexión o bloqueado).'));};document.head.appendChild(s);});
@@ -542,50 +597,73 @@ function prepImage(file){return new Promise((res,rej)=>{const url=URL.createObje
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('No se pudo leer la imagen.'));};im.src=url;});}
 
 /*OCR-PARSE-START*/
-const ADDR=/(?:(?:^|\s)c\/|\b(?:calle|avda\.?|avenida|pol[ií]gono|pol\.|ctra\.?|carretera|plaza|paseo|camino|nave)(?=\W|$))/i;
-const ROLE=[['t',/transportista|porteador|carrier/i],['c',/cargador|remitente|expedidor|sender/i],['r',/destinatario|consignatario|consignee/i]];
-const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|consignee|carrier)\s*[:\-]?\s*/i;
-function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
- return /[A-Za-zÁÉÍÓÚÑáéíóúñ]{3}/.test(t)&&t.length>=3?t.slice(0,120):'';}
-function parseNum(s){s=String(s).replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s);}
-function place(a){if(!a||!a.length)return null;let name=a[0],dir='',loc='';const ci=a.findIndex(s=>/\b\d{5}\b/.test(s));
- if(ci>=0){const m=a[ci].match(/^(.*?)[,\s]*\b(\d{5})\b\s*(.*)$/);loc=(m[2]+' '+m[3]).trim();const pre=m[1].replace(/[,\s]+$/,'');
+const ADDR=/(?:(?:^|\s)c\/|\b(?:calle|avda\.?|avenida|pol[ií]gono|pol\.|ctra\.?|carretera|plaza|paseo|camino|nave|rue|avenue|boulevard|chemin|route|stra(?:ß|ss)e|str\.|weg|platz|allee|road|street|st\.|lane|industrial)(?=\W|$)|[路街道号號])/i;
+const ROLE=[['t',/transportista|porteador|carrier|transporteur|frachtf[uü]hrer|承运人|承运商|运输公司/i],
+ ['c',/cargador|remitente|expedidor|sender|shipper|consignor|exp[eé]diteur|chargeur|absender|versender|auftraggeber|发货人|托运人|发件人/i],
+ ['r',/destinatario|consignatario|consignee|destinataire|empf[aä]nger|收货人|收件人/i]];
+const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|shipper|consignor|consignee|carrier|name|company|exp[eé]diteur|destinataire|transporteur|chargeur|absender|empf[aä]nger|frachtf[uü]hrer|firma|发货人|托运人|发件人|收货人|收件人|承运人|承运商)\s*(?:\([^)]*\))?\s*[:\-]?\s*/i;
+function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
+ return /[A-Za-zÀ-ÿ\u3400-\u9fff]{2}/.test(t)&&t.length>=2?t.slice(0,120):'';}
+function parseNum(s){s=String(s).replace(/\s/g,'');const d=s.lastIndexOf('.'),c=s.lastIndexOf(',');
+ if(d>=0&&c>=0){const dec=d>c?'.':',';s=s.split(dec==='.'?',':'.').join('');if(dec===',')s=s.replace(',','.');}
+ else if(d>=0||c>=0){const sep=d>=0?'.':',',p=s.split(sep);
+  if(p.length>2||(p.length===2&&p[1].length===3&&p[0].length<=3&&p[0]!=='0'&&p[0]!==''))s=p.join('');else s=p.join('.');}
+ return parseFloat(s);}
+function place(a){if(!a||!a.length)return null;let name=a[0],dir='',loc='';const ci=a.findIndex(s=>/\b\d{5,6}\b/.test(s));
+ if(ci>=0){const m=a[ci].match(/^(.*?)[,\s]*\b(\d{5,6})\b\s*(.*)$/);loc=(m[2]+' '+m[3]).trim();const pre=m[1].replace(/[,\s]+$/,'');
   if(ci===0){const p=pre.split(/\s*,\s*/);name=p[0];dir=p.slice(1).join(', ');}else dir=pre||a.slice(1,ci).join(', ');}
  else{const ai=a.findIndex((s,k)=>k>0&&ADDR.test(s));if(ai>0)dir=a[ai];}
- name=name.replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?)\b.*$/i,'').replace(/[,\s]+$/,'').trim();
+ name=name.replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT)\b.*$/i,'').replace(/[,\s]+$/,'').trim();
  return name?{name:name.slice(0,150),dir:dir.slice(0,150),loc:loc.slice(0,150)}:null;}
+const tbOf=t=>{t=String(t).toLowerCase();return /pal|托盘/.test(t)?'Palé':/caja|box|carton|karton|colis|kiste|箱/.test(t)?'Caja':/saco|sack/.test(t)?'Saco':/bid|drum|f[uü]sser|f[uü]t|桶/.test(t)?'Bidón':/rollo|roll|rouleau|卷/.test(t)?'Rollo':'Otros';};
 function parseDocText(text){
- const L=String(text).split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
- const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J]|\d{8}[A-Z]|[XYZ]\d{7}[A-Z])\b/g,SKIP=/conductor|chofer|driver/i;
+ let T0=String(text).replace(/：/g,': ').replace(/，/g,', ').replace(/（/g,'(').replace(/）/g,')');
+ T0=T0.replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1');
+ const L=T0.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
+ const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J]|\d{8}[A-Z]|[XYZ]\d{7}[A-Z])\b/g,SKIP=/conductor|chofer|driver|fahrer|chauffeur|司机/i;
+ const VATRE=/(?:\b(?:VAT|TVA|USt-?IdNr\.?|UID|Tax\s?ID|N°\s?TVA)\b|税号|统一社会信用代码)\s*(?:No\.?|Nr\.?|N°)?\s*[:#.]?\s*((?:[A-Z]{2}\s?[A-Z0-9]{8,12})|[0-9A-Z]{18})/i;
  const found={},unas=[];
- L.forEach((ln,i)=>{if(SKIP.test(ln))return;let m;NIFRE.lastIndex=0;
-  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;
-   let role=null;for(const j of [i,i-1,i-2]){if(j<0)continue;const hit=ROLE.find(([r,re])=>re.test(L[j]));if(hit){role=hit[0];break;}}
-   let name=cleanName(ln.slice(0,m.index));if(!name&&i>0&&!SKIP.test(L[i-1]))name=cleanName(L[i-1]);if(!name)name=cleanName(ln.slice(m.index+m[0].length));
-   const rec={nif:v,name,i};if(role&&!found[role])found[role]=rec;else unas.push(rec);}});
+ L.forEach((ln,i)=>{if(SKIP.test(ln))return;
+  const roleOf=()=>{for(const j of [i,i-1,i-2]){if(j<0)continue;const hit=ROLE.find(([r,re])=>re.test(L[j]));if(hit)return hit[0];}return null;};
+  const nameOf=idx=>{let n=cleanName(ln.slice(0,idx));if(!n&&i>0&&!SKIP.test(L[i-1]))n=cleanName(L[i-1]);if(!n)n=cleanName(ln.slice(idx));return n;};
+  let m,any=false;NIFRE.lastIndex=0;
+  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;any=true;
+   const rec={nif:v,name:nameOf(m.index),i},role=roleOf();if(role&&!found[role])found[role]=rec;else unas.push(rec);}
+  if(!any){const fm=ln.match(VATRE);if(fm&&!/^ES/i.test(fm[1])){
+   const rec={nif:fm[1].replace(/\s/g,'').toUpperCase(),name:nameOf(fm.index),i,foreign:true},role=roleOf();if(role&&!found[role])found[role]=rec;else unas.push(rec);}}});
  ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
- if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n)\s*[:\-]?\s*/i,'').trim();break;}}}
+ ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
+  for(const ln of L){if(SKIP.test(ln))continue;const x=ln.match(new RegExp('^(?:'+re.source+')[^:]{0,30}:\\s*(.{2,})$','i'));
+   if(x){const n=cleanName(x[1]);if(n){if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:L.indexOf(ln)};break;}}}});
+ if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
  R.nif=found;
  const T=L.join('\n'),PR=/\bR\s?-?\s?(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/;
  let m=T.match(PR);if(m)R.rem='R'+m[1]+' '+m[2];
  const T2=T.replace(new RegExp(PR.source,'g'),' '),BL=['KGS','LTS','MTS','CMS','KMS','PCS'];
  for(const x of T2.matchAll(/\b(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/g)){if(!BL.includes(x[2])){R.mat=x[1]+' '+x[2];break;}}
  if(!R.mat){m=T2.match(/\b([A-Z]{1,2})\s?-?\s?(\d{4})\s?-?\s?([A-Z]{1,2})\b/);if(m)R.mat=m[1]+' '+m[2]+' '+m[3];}
- const WR=/(\d{1,3}(?:[.\s]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:kgs?|kilos?|kilogramos?)\b/i;let w=null;
- for(const ln of L){if(/peso|bruto|gross/i.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}}
+ const PL='([A-Z0-9](?=[A-Z0-9 \\-]*\\d)[A-Z0-9 \\-]{2,11}[A-Z0-9])';
+ if(!R.mat){m=T2.match(new RegExp('(?:kennzeichen|immatriculation|plaque|plate|registration(?: no\\.?)?|车牌号?|matr[ií]cula|vehicle)\\s*[:#]?\\s*'+PL,'i'));if(m)R.mat=m[1].trim().toUpperCase();}
+ if(!R.rem){m=T2.match(new RegExp('(?:remolque|semirremolque|trailer|anh[aä]nger|remorque|semi-?remorque|挂车)\\s*[:#]?\\s*'+PL,'i'));if(m)R.rem=m[1].trim().toUpperCase();}
+ const WR=/(\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:(?:kgs?|kilos?|kilogramos?|kilogrammes?|kilogramm)(?![A-Za-z])|公斤|千克)/i;let w=null;
+ for(const ln of L){if(/peso|bruto|gross|poids|gewicht|brutto|毛重|重量/i.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}}
  if(w==null)for(const ln of L){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}
  if(w>0)R.peso=w;
- const BR=/\b(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?)\b/i;
- for(const ln of L){const x=ln.match(BR);if(x){R.bul=x[1];const t=x[2].toLowerCase();R.tb=/pal/.test(t)?'Palé':/caja/.test(t)?'Caja':/saco/.test(t)?'Saco':/bid/.test(t)?'Bidón':/rollo/.test(t)?'Rollo':'Otros';break;}}
- for(const ln of L){const x=ln.match(/^(?:descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto)\s*[:\-]\s*(.{3,})$/i);if(x){R.desc=x[1].trim().slice(0,200);break;}}
+ const BR=/(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|palettes?|paletten|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?|packages?|pieces?|cartons?|colis|kartons?|kisten?|packst[uü]cke|sacks?|drums?|f[uü]sser|f[uü]ts?|rolls?|rouleaux?|托盘|箱|件|桶|卷)(?![A-Za-z])/i;
+ for(const ln of L){const x=ln.match(BR);if(x){R.bul=x[1];R.tb=tbOf(x[2]);break;}}
+ for(const ln of L){const x=ln.match(/^(?:descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto|description(?: of goods)?|nature of (?:the )?goods|goods|d[eé]signation(?: de la marchandise)?|marchandise|nature de la marchandise|warenbezeichnung|bezeichnung(?: des gutes)?|art der ware|ware|货物名称|货物描述|品名|货物)\s*[:\-]\s*(.{3,})$/i);if(x){R.desc=x[1].trim().slice(0,200);break;}}
  for(const ln of L){const x=ln.match(/\bUN\s?(\d{4})\b(.*)$/i);if(x){R.un='UN'+x[1];const rest=x[2].replace(/^[\s,:;.\-–]+/,''),parts=rest.split(/\s*,\s*/);
-  const ge=rest.match(/\b(?:GE|PG)\s*[:.]?\s*(III|II|I)\b/i),tn=rest.match(/\(([B-E](?:\/[D-E])?)\)/),cl=rest.match(/\b(?:clase|class)\s*[:.]?\s*([1-9](?:\.\d)?)/i);
+  const ge=rest.match(/\b(?:GE|PG|packing group|verpackungsgruppe|groupe d'emballage)\s*[:.]?\s*(III|II|I)\b/i),tn=rest.match(/\(([B-E](?:\/[D-E])?)\)/),cl=rest.match(/(?:\b(?:clase|class|classe|klasse)|类别)\s*[:.]?\s*([1-9](?:\.\d)?)/i);
   if(ge)R.ge=ge[1].toUpperCase();if(tn)R.tn='('+tn[1]+')';
   if(cl)R.pl=cl[1];else if(parts[1]&&/^[1-9](?:\.\d)?(?:\s*\([1-9](?:\.\d)?\))?$/.test(parts[1]))R.pl=parts[1];
   const ds=parts[0].replace(/\b(?:GE|PG)\b.*$/i,'').trim();if(ds.length>2)R.ds=ds.slice(0,150);break;}}
- let first=null;for(const ln of L){const x=ln.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/);if(x){const y=x[3].length===2?'20'+x[3]:x[3],d=y+'-'+pad(+x[2])+'-'+pad(+x[1]);if(!first)first=d;if(/carga|fecha|date|servicio|salida/i.test(ln)){first=d;break;}}}
+ const DT=[[/\b(\d{4})-(\d{2})-(\d{2})\b/,x=>[x[1],x[2],x[3]]],[/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日?/,x=>[x[1],x[2],x[3]]],[/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/,x=>[x[3].length===2?'20'+x[3]:x[3],x[2],x[1]]]];
+ let first=null;
+ for(const ln of L){let hit=null;for(const [re,f] of DT){const x=ln.match(re);if(x){const [y,mo,d]=f(x);hit=y+'-'+pad(+mo)+'-'+pad(+d);break;}}
+  if(hit){if(!first)first=hit;if(/carga|fecha|date|servicio|salida|datum|chargement|loading|装货|日期/i.test(ln)){first=hit;break;}}}
  if(first)R.fecha=first;
- const ORI=/lugar y fecha de carga|lugar de carga|punto de carga|origen|recogida|loading/i,DST=/lugar de entrega|punto de entrega|destino|descarga|delivery|unloading/i;
+ const ORI=/lugar y fecha de carga|lugar de carga|punto de carga|origen|recogida|place of taking over|place of loading|loading place|lieu de chargement|lieu de prise en charge|ladeort|beladestelle|abholung|装货地|发货地|起运地/i,
+  DST=/lugar de entrega|punto de entrega|destino|descarga|place of delivery|delivery place|delivery address|place of unloading|unloading place|lieu de livraison|lieu de d[eé]chargement|lieferort|entladestelle|abladestelle|交货地|卸货地|目的地/i;
  const blockAfter=re=>{const i=L.findIndex(l=>re.test(l));if(i<0)return null;const f=L[i].replace(re,'').replace(/^[\s:.\-–]+/,'').trim(),a=f?[f]:[];
   for(let k=1;k<=4&&a.length<4;k++){const l=L[i+k];if(!l)break;if(ORI.test(l)||DST.test(l)||ROLE.some(([r,x])=>x.test(l)))break;a.push(l);}return a;};
  R.o=place(blockAfter(ORI));R.d=place(blockAfter(DST));
@@ -594,7 +672,7 @@ function parseDocText(text){
 
 const OCRF=['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','t_rem','o_nom','o_dir','o_loc','d_nom','d_dir','d_loc','r_nom','r_nif'];
 function applyOcr(text){
- const R=parseDocText(text),filled=[];
+ const R=parseDocText(text),filled=[],notes=[];
  const w=document.querySelector('.lw'),q=s=>w?w.querySelector(s):null;
  const snap={f:{},l:null};OCRF.forEach(k=>snap.f[k]=$(k).value);
  if(w)snap.l={ln:q('.ln').value,lb:q('.lb').value,lt:q('.lt').value,lp:q('.lp').value,la:q('.la').checked,lu:q('.lu').value,ld:q('.ld').value,lh:q('.lh').value,lg:q('.lg').value,lk:q('.lk').value};
@@ -602,8 +680,8 @@ function applyOcr(text){
  const put=(el,v)=>{v=String(v==null?'':v).trim();if(!el||!v||el.value.trim())return false;el.value=v;el.classList.add('ocr');return true;};
  const setF=(id,v)=>{if(put($(id),v))filled.push(LAB[id]||id);};
  [['c','c_nom','c_nif',['c_dir']],['t','t_nom','t_nif',[]],['r','r_nom','r_nif',[]]].forEach(([g,nom,nif,ex])=>{const f=R.nif[g];if(!f)return;
-  setF(nif,f.nif);const key=nrm(f.nif);
-  for(const [n,p] of Object.entries(CLD.prof[g]||{})){if(p&&nrm(p[nif]||'')===key){setF(nom,n);ex.forEach(k=>{if(typeof p[k]==='string')setF(k,p[k]);});break;}}
+  setF(nif,f.nif);if(f.foreign&&!$('foreign').checked){$('foreign').checked=true;notes.push('Se ha activado «Permitir identificadores no españoles» porque el documento trae un identificador fiscal extranjero.');}const key=nrm(f.nif);
+  for(const [n,p] of Object.entries(CLD.prof[g]||{})){if(key&&p&&nrm(p[nif]||'')===key){setF(nom,n);ex.forEach(k=>{if(typeof p[k]==='string')setF(k,p[k]);});break;}}
   setF(nom,f.name);if(g==='c'&&f.dir)setF('c_dir',f.dir);});
  setF('t_mat',R.mat);setF('t_rem',R.rem);
  if(R.o){setF('o_nom',R.o.name);setF('o_dir',R.o.dir);setF('o_loc',R.o.loc);}
@@ -621,7 +699,11 @@ function applyOcr(text){
    filled.push('Datos ADR (revisa y añade la cantidad)');}}
  const miss=[];['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(id=>{if(!$(id).value.trim())miss.push([id,LAB[id]||id]);});
  if(w){if(!q('.ln').value.trim())miss.push([q('.ln').id,'Descripción de la mercancía']);if(!q('.lp').value)miss.push([q('.lp').id,'Peso bruto']);}
+const badF=[...OCRF,'f_srv'].filter(id=>[...$(id).value].some(ch=>!okc(ch)));if(w&&[...q('.ln').value].some(ch=>!okc(ch)))badF.push('ln');
+ if(badF.length)notes.push('Hay caracteres que el PDF no puede imprimir (p. ej. chinos) en: '+badF.map(id=>LAB[id]||'Descripción de la mercancía').join(', ')+'. Escríbelos en alfabeto latino (p. ej. pinyin) para que salgan en el documento.');
  let html=filled.length?'<p class="ok">Rellenado automáticamente (marcado en amarillo, revísalo): '+esc([...new Set(filled)].join(', '))+'. Solo se rellena la primera línea de mercancía.</p>':'<p class="er">No he podido reconocer datos útiles. Prueba con otra foto (más luz, de frente, sin reflejos) o escríbelos a mano.</p>';
+
+ html+=notes.map(n=>'<p class="er">'+esc(n)+'</p>').join('');
  if(R.fecha)html+='<p>Fecha detectada en el documento: '+esc(R.fecha.split('-').reverse().join('/'))+'. Indica tú la fecha y hora de inicio del servicio.</p>';
  if(miss.length)html+='<p>Faltan por completar: '+miss.map(([id,l])=>'<button class="s" data-focus="'+esc(id)+'">'+esc(l)+'</button>').join(' ')+'</p>';
  html+='<button class="s" id="ocrundo">Deshacer lectura</button><details><summary>Texto reconocido</summary><textarea readonly rows="8" aria-label="Texto reconocido">'+esc(text)+'</textarea></details>';
@@ -637,12 +719,98 @@ async function scanPick(inp){
  const say=t=>{$('ocrst').textContent=t;};$('ocrres').innerHTML='';
  try{say('Preparando la imagen…');const cv=await prepImage(f);
   say('Cargando el motor de lectura (la primera vez descarga varios MB)…');await loadTess();
-  const wk=await Tesseract.createWorker(TESS.lang,1,{langPath:TESS.langPath,logger:m=>{if(m.status)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
+  const wk=await Tesseract.createWorker(($('ocrLang')&&$('ocrLang').value)||TESS.lang,1,{langPath:TESS.langPath,logger:m=>{if(m.status)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
   say('Leyendo el documento…');const r=await wk.recognize(cv);await wk.terminate();
   say('Lectura terminada. Revisa los datos marcados en amarillo.');applyOcr((r.data&&r.data.text)||'');
  }catch(e){say('');log('No se pudo leer el documento: '+e.message,'er');}}
 $('ocrres').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b){const el=$(b.dataset.focus);if(el){el.scrollIntoView({block:'center'});el.focus();}return;}if(e.target.id==='ocrundo')ocrRevert();});
 document.addEventListener('input',e=>{if(e.target&&e.target.classList)e.target.classList.remove('ocr');});
+
+/* ---------- Búsqueda en línea de datos faltantes (VIES y OpenStreetMap) ---------- */
+const LK={vies:'https://ec.europa.eu/taxation_customs/vies/rest-service/check-vat-number',nom:'https://nominatim.openstreetmap.org/search',viesWeb:'https://ec.europa.eu/taxation_customs/vies/#/vat-validation'};
+const EU=['AT','BE','BG','CY','CZ','DE','DK','EE','EL','FI','FR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK','XI'];
+/*LK-PURE-START*/
+function parseVat(raw){const u=String(raw).toUpperCase().replace(/[\s.-]/g,'');
+ if(cifOk(u))return{cc:'ES',num:nrm(u)};
+ if(dniNie(u))return{skip:'persona física'};
+ const m=u.match(/^([A-Z]{2})([A-Z0-9]{8,12})$/);if(m){const cc=m[1]==='GR'?'EL':m[1];if(EU.includes(cc))return{cc,num:m[2]};}
+ return null;}
+function fmtVies(s){if(s==null)return '';s=String(s).trim();if(!s||/^-+$/.test(s))return '';return s.replace(/\s*\n+\s*/g,', ').replace(/\s+/g,' ').trim();}
+function candFrom(r){const a=(r&&r.address)||{},road=a.road||a.pedestrian||a.footway||a.path||'',street=[road,a.house_number].filter(Boolean).join(' ');
+ const city=a.city||a.town||a.village||a.municipality||a.county||'',loc=[a.postcode,city].filter(Boolean).join(' ');
+ return {street,loc,label:[street,loc].filter(Boolean).join(', ')};}
+/*LK-PURE-END*/
+const VMAP={c:['c_nom','c_nif','c_dir','cargador'],t:['t_nom','t_nif',null,'transportista'],r:['r_nom','r_nif',null,'destinatario']};
+const AMAP={c:{nom:'c_nom',dir:'c_dir',loc:null},o:{nom:'o_nom',dir:'o_dir',loc:'o_loc'},d:{nom:'d_nom',dir:'d_dir',loc:'d_loc'}};
+const LKROWS={gc:[['vies:c','Buscar datos en VIES'],['addr:c','Proponer domicilio (OpenStreetMap)']],gt:[['vies:t','Buscar datos en VIES']],go:[['addr:o','Proponer dirección y C.P. (OpenStreetMap)']],gd:[['addr:d','Proponer dirección y C.P. del destino (OpenStreetMap)'],['vies:r','Buscar destinatario en VIES']]};
+Object.entries(LKROWS).forEach(([cid,bs])=>$(cid).insertAdjacentHTML('afterend','<div class="lkrow">'+bs.map(([k,t])=>'<button type="button" class="s q" data-lk="'+k+'">'+t+'</button>').join('')+'<div class="lkst" role="status" aria-live="polite"></div></div>'));
+let LKC=null,nomT=0;
+function lkSay(st,html){st.innerHTML=html;}
+function propose(id,v,src){v=String(v==null?'':v).trim();const el=$(id);if(!el||!v||el.value.trim())return false;
+ el.value=v;el.classList.add('prop');el.classList.remove('ocr');
+ let box=el.parentNode.querySelector('.pact[data-for="'+id+'"]');if(box)box.remove();
+ box=document.createElement('div');box.className='pact';box.dataset.for=id;
+ box.innerHTML='<span>Propuesto · '+esc(src)+'</span><button type="button" class="s" data-pa="ok" aria-label="Confirmar dato propuesto">Confirmar</button><button type="button" class="x" data-pa="no" aria-label="Descartar dato propuesto">Descartar</button>';
+ el.insertAdjacentElement('afterend',box);return true;}
+function clearProp(el,discard){el.classList.remove('prop');const b=el.parentNode.querySelector('.pact[data-for="'+el.id+'"]');if(b)b.remove();if(discard)el.value='';}
+async function lookupVies(g,st){
+ const m=VMAP[g],nifEl=$(m[1]),nif=nifEl.value.trim();
+ if(!nif)return lkSay(st,'<p class="er">Introduce primero el NIF/CIF del '+m[3]+'.</p>');
+ const id=parseVat(nif);
+ if(!id)return lkSay(st,'<p class="er">Solo se consulta VIES con CIF de empresa españoles o con números de IVA de la UE (p. ej. FR12345678901).</p>');
+ if(id.skip)return lkSay(st,'<p class="er">Ese identificador corresponde a una persona física: no se envía a servicios externos.</p>');
+ const nameEl=$(m[0]),body={countryCode:id.cc,vatNumber:id.num};
+ if(nameEl.value.trim()&&!nameEl.classList.contains('prop'))body.traderName=nameEl.value.trim();
+ lkSay(st,'<p>Consultando VIES…</p>');
+ let r;try{r=await fetch(LK.vies,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});}
+ catch(e){return lkSay(st,'<p class="er">No se pudo consultar VIES desde el navegador (el servicio puede no admitir consultas desde esta página). Compruébalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.</p>');}
+ if(!r.ok)return lkSay(st,'<p class="er">VIES respondió con el error HTTP '+r.status+'. Inténtalo más tarde o consúltalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.</p>');
+ let j;try{j=await r.json();}catch(e){return lkSay(st,'<p class="er">Respuesta de VIES no válida.</p>');}
+ const ue=String(j.userError||'');
+ if(/UNAVAILABLE|TIMEOUT|MAX_CONCURRENT|SERVICE/i.test(ue))return lkSay(st,'<p class="er">El servicio de IVA del país ('+esc(id.cc)+') no está disponible ahora mismo. Inténtalo más tarde.</p>');
+ let out='';
+ if(j.valid===true){out+='<p class="ok">VIES: el número '+esc(id.cc+id.num)+' figura como válido.</p>';}
+ else out+='<p class="er">VIES: el número '+esc(id.cc+id.num)+' no figura como válido (no implica que la empresa no exista: puede no estar dado de alta como operador intracomunitario).</p>';
+ if(body.traderName&&j.traderNameMatch){const tm=String(j.traderNameMatch).toUpperCase();
+  if(tm==='VALID')out+='<p class="ok">El nombre introducido coincide con el registrado.</p>';
+  else if(tm==='INVALID')out+='<p class="er">El nombre introducido NO coincide con el registrado para ese número. Revísalo.</p>';}
+ const name=fmtVies(j.name),addr=fmtVies(j.address),got=[];
+ if(j.valid===true){
+  if(propose(m[0],name,'VIES'))got.push('nombre');
+  if(m[2]&&propose(m[2],addr,'VIES'))got.push('domicilio');
+  if(!name&&!addr)out+='<p>'+esc(id.cc==='ES'?'España':'Ese país')+' no comunica el nombre ni la dirección a través de VIES: solo se confirma que el número es válido.</p>';}
+ if(got.length)out+='<p>Propuesto en azul: '+got.join(' y ')+'. Confírmalo o descártalo en el campo. Fuente: VIES (Comisión Europea).</p>';
+ lkSay(st,out);}
+async function lookupAddr(g,st){
+ const m=AMAP[g];
+ if(g==='c'){if(!cifOk($('c_nif').value))return lkSay(st,'<p class="er">Solo se buscan domicilios de empresas (CIF). Para personas físicas no se envía ningún dato a servicios externos.</p>');}
+ else if(!looksCompany($(m.nom).value))return lkSay(st,'<p class="er">Solo se buscan direcciones de empresas: la denominación debe incluir S.L., S.A., etc. Para personas físicas no se envía ningún dato a servicios externos.</p>');
+ const dir=$(m.dir).value.trim(),loc=m.loc?$(m.loc).value.trim():'',nom=$(m.nom).value.trim();
+ if(dir&&(m.loc?loc:true))return lkSay(st,'<p>No faltan datos: la dirección'+(m.loc?' y el C.P./población':'')+' ya están rellenos.</p>');
+ const q=dir?[dir,loc].filter(Boolean).join(', '):[nom,loc].filter(Boolean).join(', ');
+ if(!dir&&!loc&&g!=='c')return lkSay(st,'<p class="er">Indica al menos la población o parte de la dirección para poder buscar.</p>');
+ lkSay(st,'<p>Buscando en OpenStreetMap…</p>');
+ const wait=nomT+1100-Date.now();if(wait>0)await sleep(wait);nomT=Date.now();
+ let r;try{r=await fetch(LK.nom+'?'+new URLSearchParams({q,format:'jsonv2',addressdetails:'1',limit:'4','accept-language':'es'}).toString(),{headers:{Accept:'application/json'}});}
+ catch(e){return lkSay(st,'<p class="er">No se pudo consultar OpenStreetMap ('+esc(e.message)+').</p>');}
+ if(!r.ok)return lkSay(st,'<p class="er">OpenStreetMap respondió con el error HTTP '+r.status+'.</p>');
+ let arr;try{arr=await r.json();}catch(e){return lkSay(st,'<p class="er">Respuesta no válida de OpenStreetMap.</p>');}
+ const cands=(Array.isArray(arr)?arr:[]).map(candFrom).filter(c=>c.label);
+ if(!cands.length)return lkSay(st,'<p>No he encontrado propuestas para «'+esc(q)+'». Prueba con más datos (calle y población).</p>');
+ LKC={g,list:cands};
+ lkSay(st,'<p>Propuestas (elige una; quedará en azul hasta que la confirmes):</p>'+cands.map((c,i)=>'<button type="button" class="s q" data-cand="'+i+'">'+esc(c.label)+'</button>').join(' ')+'<p><small>Datos © colaboradores de OpenStreetMap.</small></p>');}
+function applyCand(b){if(!LKC)return;const c=LKC.list[+b.dataset.cand],m=AMAP[LKC.g];if(!c)return;const got=[];
+ if(LKC.g==='c'){if(propose(m.dir,c.label,'OpenStreetMap'))got.push('domicilio');}
+ else{if(propose(m.dir,c.street,'OpenStreetMap'))got.push('dirección');if(propose(m.loc,c.loc,'OpenStreetMap'))got.push('C.P. y población');}
+ const st=b.closest('.lkst');if(st)st.insertAdjacentHTML('beforeend','<p>'+(got.length?'Propuesto en azul: '+got.join(' y ')+'. Confírmalo o descártalo en el campo.':'No había campos vacíos que rellenar con esta propuesta.')+'</p>');}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-lk]');
+ if(b){const [kind,g]=b.dataset.lk.split(':'),st=b.closest('.lkrow').querySelector('.lkst');b.disabled=true;
+  (kind==='vies'?lookupVies(g,st):lookupAddr(g,st)).catch(err=>lkSay(st,'<p class="er">'+esc(err.message)+'</p>')).finally(()=>{b.disabled=false;});return;}
+ const c=e.target.closest&&e.target.closest('[data-cand]');if(c){applyCand(c);return;}
+ const a=e.target.closest&&e.target.closest('[data-pa]');
+ if(a){const box=a.closest('.pact'),el=box&&$(box.dataset.for);if(el)clearProp(el,a.dataset.pa==='no');}});
+document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('prop'))clearProp(e.target,false);});
 
 /* ---------- Recordar tras generar ---------- */
 async function remember(){
