@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -47,11 +47,18 @@
  details summary{cursor:pointer;font-weight:700;color:var(--navy)}
  details summary:hover{color:var(--navy2)}
  .ocr{background:#fff3b0 !important}
+ .top .wrap{flex-wrap:wrap}
+ .hnote{margin-left:auto;max-width:340px;text-align:right;font-size:.6rem;line-height:1.3;color:#b9c9ea}
+ label[data-tip],legend[data-tip],summary[data-tip]{cursor:help}
+ #tip{position:absolute;z-index:60;max-width:min(420px,calc(100vw - 16px));background:var(--navy);color:#fff;font-size:.82rem;line-height:1.45;padding:10px 13px;border-radius:10px;box-shadow:0 6px 22px rgba(10,31,68,.35);border-left:4px solid var(--kiwi)}
+ #tip[hidden]{display:none}
+ @media (max-width:720px){.hnote{margin-left:0;max-width:none;text-align:left}}
  .prop{background:#e3efff !important;border:1.5px dashed #2f6bd0 !important}
  .pact{font-size:.76rem;margin:4px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:#1c4a99}
  .pact button{padding:4px 12px;margin:0;font-size:.76rem}
  .lkrow{margin-top:10px} .lkst{font-size:.86rem;margin-top:6px} .lkst p{margin:4px 0}
  button.q{padding:7px 14px;font-size:.82rem}
+ .dirs{margin-top:8px;font-size:.86rem} .dirs ul{margin:6px 0 6px 18px;padding:0} .dirs li{margin:4px 0}
  #ocrres p{margin:8px 0} #ocrres textarea{font-size:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
  small{color:var(--muted)}
  @media (max-width:720px){
@@ -67,20 +74,20 @@
 <header class="top"><div class="wrap">
  <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8EE53F"/><path d="M12 9h11l6 6v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#0A1F44"/><path d="M15.5 22l3.2 3.2 6.3-7.4" fill="none" stroke="#8EE53F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
  <div><h1>Documento de transporte</h1><p>Generador de DeCA · ADR · QR verificable</p></div>
+ <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a GitHub y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
 </div></header>
 <main>
-<p class="note">Resolución de 5/6/2026 (BOE-A-2026-12784). Numeración AAAAMMDD-XXX con reserva previa, QR automático, subida a GitHub y verificación de la URL. El DeCA debe generarse y subirse <b>antes del inicio del servicio</b> y conservarse al menos un año. Los campos con * son obligatorios.</p>
 <div id="sri" class="note" role="status" hidden></div>
-<p class="note">Búsqueda de datos faltantes (opcional): el botón «Buscar datos que faltan» de cada apartado mira primero tu catálogo y, si hace falta, consulta servicios externos (VIES de la Comisión Europea, GLEIF y OpenStreetMap) según lo que ya hayas rellenado: parte del NIF/CIF, del nombre o de la dirección. Solo se consulta al pulsarlo y solo con datos de empresas, nunca de personas físicas. Lo que encuentre aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.</p>
 
 
 
 <fieldset><legend>Escanear documento (albarán, CMR…)</legend>
- <p class="note">Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo que lea queda marcado en amarillo para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). Reconoce documentos en español, inglés, francés, alemán y chino (elige el idioma). No se leen datos del conductor.</p>
  <div style="max-width:440px"><label for="ocrLang">Idioma del documento</label>
  <select id="ocrLang"><option value="spa+eng+fra+deu">Español, inglés, francés y alemán</option><option value="chi_sim+eng">中文 · Chino simplificado (+ inglés)</option><option value="chi_tra+eng">中文 · Chino tradicional (+ inglés)</option></select></div>
- <button class="s" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
- <button class="s" onclick="$('imgFile').click()">Elegir imagen existente…</button>
+ <div style="max-width:440px"><label for="ocrRot" data-tip="rot">Giro de la imagen</label>
+ <select id="ocrRot"><option value="0">Sin girar</option><option value="90">Girar 90° a la derecha</option><option value="180">Girar 180°</option><option value="270">Girar 90° a la izquierda</option></select></div>
+ <button class="s" data-tip="scan" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
+ <button class="s" data-tip="scan" onclick="$('imgFile').click()">Elegir imagen existente…</button>
  <input type="file" id="camFile" accept="image/*" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
  <input type="file" id="imgFile" accept="image/*" hidden onchange="scanPick(this)" aria-label="Imagen del documento">
  <div id="ocrst" role="status" aria-live="polite"></div>
@@ -90,9 +97,9 @@
 <fieldset><legend>Cargador contractual</legend><div class="g" id="gc"></div></fieldset>
 <fieldset><legend>Transportista efectivo y conductor</legend><div class="g" id="gt"></div></fieldset>
 <fieldset><legend>Origen</legend><div class="g" id="go"></div>
- <label><input type="checkbox" class="lock" id="sync_o"> Origen como empresa: recordar en todos mis dispositivos (solo si la denominación parece de empresa: S.L., S.A., etc.)</label></fieldset>
+ <label data-tip="syncp"><input type="checkbox" class="lock" id="sync_o"> Origen como empresa: recordar en todos mis dispositivos</label></fieldset>
 <fieldset><legend>Destino y destinatario</legend><div class="g" id="gd"></div>
- <label><input type="checkbox" class="lock" id="sync_d"> Destino como empresa: recordar en todos mis dispositivos (solo si la denominación parece de empresa)</label></fieldset>
+ <label data-tip="syncp"><input type="checkbox" class="lock" id="sync_d"> Destino como empresa: recordar en todos mis dispositivos</label></fieldset>
 
 <fieldset><legend>Mercancía</legend>
  <div id="lines"></div>
@@ -102,20 +109,19 @@
 
 <fieldset><legend>Datos complementarios del transporte</legend><details><summary>Mostrar / ocultar datos complementarios (opcional)</summary><div class="g" id="gp"></div></details></fieldset>
 
-<fieldset><legend>Mercancías peligrosas (ADR): datos del documento</legend>
- <p class="note">Solo se aplica si alguna línea está marcada como mercancía peligrosa. Esta herramienta imprime los datos que le indicas (nº ONU, designación, peligro, grupo de embalaje, código de túnel, bultos, cantidad, expedidor y destinatario con dirección), pero <b>no decide</b> si algo procede ni resuelve todos los supuestos del ADR. No cubre, entre otros: embalajes vacíos sin limpiar, tramos marítimos o aéreos, exigencias por clase o disposición especial, ni el grado de llenado de cisternas (RD 97/2014, art. 43: se indica en % y no aplica a gases de la clase 2). Revisa el resultado con tu consejero de seguridad ADR.</p>
- <label><input type="checkbox" id="adr_ex"> Aplicar la exención 1.1.3.6 (cantidad por unidad de transporte). Se imprime la cantidad total y el valor calculado por categoría. Usa kg de masa neta para sólidos, litros para líquidos y kg de masa bruta para objetos (consulta el 1.1.3.6.3 para el resto). El cálculo es orientativo y no decide la exención.</label>
- <label for="adr_mx">Menciones ADR adicionales que correspondan (texto libre; no sustituye la comprobación de cada supuesto)</label><textarea id="adr_mx" rows="2" maxlength="400"></textarea>
- <label><input type="checkbox" id="adr_ins"> Confirmo que el conductor llevará a bordo las instrucciones escritas ADR (5.4.3) y su identificación con foto (1.10.1.4). Esta web no las genera ni las sustituye; sin esta confirmación no se emite un documento con mercancías peligrosas.</label>
+<fieldset><legend data-tip="adr" tabindex="0">Mercancías peligrosas (ADR): datos del documento</legend>
+ <label data-tip="adr_ex"><input type="checkbox" id="adr_ex"> Aplicar la exención 1.1.3.6 (cantidad por unidad de transporte)</label>
+ <label for="adr_mx" data-tip="adr_mx">Menciones ADR adicionales que correspondan</label><textarea id="adr_mx" rows="2" maxlength="400"></textarea>
+ <label data-tip="adr_ins"><input type="checkbox" id="adr_ins"> Confirmo que el conductor llevará a bordo las instrucciones escritas ADR (5.4.3) y su identificación con foto (1.10.1.4)</label>
 </fieldset>
 
 <fieldset><legend>Opciones del documento y protección de datos</legend>
- <label for="sus">Sustituye al DeCA nº (solo si es una modificación de datos o un cambio de vehículo durante el servicio; el original se conserva)</label><input id="sus" placeholder="20261018-001" autocomplete="off" maxlength="13">
- <label><input type="checkbox" id="sig_on" checked> Incluir recuadros de sello y firma para la copia impresa (opcional; no son requisito del DeCA)</label>
- <label><input type="checkbox" class="lock" id="inc_pd"> Incluir datos del conductor en el PDF (nombre, DNI/NIE y teléfono: no los exige la norma y el PDF es accesible para quien tenga el enlace)</label>
+ <label for="sus" data-tip="sus">Sustituye al DeCA nº</label><input id="sus" placeholder="20261018-001" autocomplete="off" maxlength="13">
+ <label data-tip="sig"><input type="checkbox" id="sig_on" checked> Incluir recuadros de sello y firma para la copia impresa</label>
+ <label data-tip="incpd"><input type="checkbox" class="lock" id="inc_pd"> Incluir datos del conductor en el PDF</label>
  <div id="drv" hidden><div class="g" id="gh"></div>
-  <label for="g_dpo">Contacto para ejercer derechos de protección de datos (email o teléfono; obligatorio si rellenas DNI o teléfono)</label><input id="g_dpo" autocomplete="off" maxlength="120"></div>
- <label><input type="checkbox" id="foreign"> Permitir identificadores no españoles (no validar formato de NIF/DNI)</label>
+  <label for="g_dpo" data-tip="dpo">Contacto para ejercer derechos de protección de datos</label><input id="g_dpo" autocomplete="off" maxlength="120"></div>
+ <label data-tip="foreign"><input type="checkbox" id="foreign"> Permitir identificadores no españoles</label>
 </fieldset>
 
 <button id="bgo" onclick="run(true)">Generar, subir y verificar</button>
@@ -123,9 +129,9 @@
 <div id="log" role="status" aria-live="polite"></div>
 
 <fieldset><legend>Ajustes protegidos</legend>
- <p id="lockst" role="status">Los ajustes (casillas) están bloqueados con sus valores por defecto. Es un bloqueo contra cambios accidentales, no una medida de seguridad.</p>
+ <p id="lockst" role="status">Ajustes bloqueados con sus valores por defecto.</p>
  <label for="adm">Contraseña de ajustes</label><input id="adm" type="password" autocomplete="off">
- <button onclick="unlockSettings()">Desbloquear ajustes</button><button class="s" onclick="setLock(true)">Bloquear</button>
+ <button data-tip="lock" onclick="unlockSettings()">Desbloquear ajustes</button><button class="s" onclick="setLock(true)">Bloquear</button>
 </fieldset>
 
 <fieldset><legend>Repositorios y sincronización</legend>
@@ -137,11 +143,11 @@
   <div><label for="g_dir">Carpeta de PDFs</label><input id="g_dir" value="pdf" autocomplete="off"></div>
  </div>
  <label for="g_base">URL base pública (GitHub Pages)</label><input id="g_base" value="https://davidvstudio.github.io/DeCA/pdf/" autocomplete="off">
- <label for="g_token">Token de acceso (fine-grained, solo repositorios DeCA y DeCA-datos; Contents: Read and write; Pages: Read-only; con caducidad)</label>
+ <label for="g_token" data-tip="token">Token de acceso</label>
  <input id="g_token" type="password" autocomplete="off" placeholder="github_pat_…">
  <label><input type="checkbox" class="lock" id="g_rem"> Recordar el token solo durante esta sesión del navegador</label>
  <label><input type="checkbox" class="lock" id="g_perm"> Recordar el token de forma permanente en este equipo</label>
- <label for="g_pass">Contraseña local para cifrar el token (muy recomendada; se pedirá al abrir la aplicación; no se guarda)</label>
+ <label for="g_pass" data-tip="pass">Contraseña local para cifrar el token</label>
  <input id="g_pass" type="password" autocomplete="new-password">
  <div id="unlock" class="note" hidden>
   <label for="u_pass">Hay un token guardado y cifrado en este equipo. Introduce tu contraseña local:</label>
@@ -149,16 +155,17 @@
   <button onclick="unlock()">Desbloquear</button>
  </div>
  <button class="s" onclick="forgetToken()">Olvidar el token guardado en este equipo</button>
- <label><input type="checkbox" class="lock" id="g_rnd"> Añadir sufijo aleatorio al nombre del archivo (URL no adivinable)</label>
+ <label data-tip="rnd"><input type="checkbox" class="lock" id="g_rnd"> Añadir sufijo aleatorio al nombre del archivo</label>
  <button class="s" onclick="check()">Comprobar configuración y GitHub Pages</button>
  <hr>
- <p><b>Catálogo sincronizado entre dispositivos</b> (empresas, mercancías, ADR…). Se guarda en un repositorio <b>privado</b> aparte y se sincroniza al iniciar. La app se niega a usarlo si es público. <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).</p>
- <div class="g"><div><label for="g_drepo">Repositorio PRIVADO de datos</label><input id="g_drepo" value="DeCA-datos" autocomplete="off"></div></div>
- <label><input type="checkbox" class="lock" id="sync_on"> Registrar todo en DeCA-datos (catálogo sincronizado)</label>
+ <p><b>Catálogo sincronizado entre dispositivos</b></p>
+ <div class="g"><div><label for="g_drepo" data-tip="sync">Repositorio PRIVADO de datos</label><input id="g_drepo" value="DeCA-datos" autocomplete="off"></div></div>
+ <label data-tip="sync"><input type="checkbox" class="lock" id="sync_on"> Registrar todo en DeCA-datos (catálogo sincronizado)</label>
  <button class="s" onclick="syncNow()">Sincronizar ahora</button>
  <button class="s" onclick="cloudClear()">Vaciar catálogo en la nube</button>
 </details></fieldset>
 </main>
+<div id="tip" role="tooltip" hidden></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -169,6 +176,44 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const log=(t,c)=>{const p=document.createElement('div');if(c)p.className=c;p.textContent=t;$('log').appendChild(p);return p;};
 const logH=(h,c)=>{const p=document.createElement('div');if(c)p.className=c;p.innerHTML=h;$('log').appendChild(p);return p;};
+
+/* ---------- Ayudas emergentes (aparecen solo al pasar el puntero o al enfocar) ---------- */
+const TIPS={
+ busca:'<b>Búsqueda de datos faltantes (opcional).</b> Mira primero tu catálogo y, si hace falta, consulta VIES (Comisión Europea), GLEIF y OpenStreetMap según lo que ya hayas rellenado: NIF/CIF, nombre o dirección. Si escribes la web de la empresa en el nombre, lee su aviso legal (a través de r.jina.ai, que solo recibe la dirección web). Solo se consulta al pulsar y solo con datos de empresas, nunca de personas físicas. Lo que encuentre aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.',
+ scan:'Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo leído queda en <b>amarillo</b> para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). Reconoce español, inglés, francés, alemán y chino (elige el idioma). No se leen datos del conductor.',
+ rot:'Úsalo si el texto sale de lado o al revés.',
+ adr:'Solo se aplica si alguna línea está marcada como mercancía peligrosa. La herramienta imprime los datos que le indicas (nº ONU, designación, peligro, grupo de embalaje, código de túnel, bultos, cantidad, expedidor y destinatario con dirección), pero <b>no decide</b> si algo procede ni resuelve todos los supuestos del ADR. No cubre, entre otros: embalajes vacíos sin limpiar, tramos marítimos o aéreos, exigencias por clase o disposición especial, ni el grado de llenado de cisternas (RD 97/2014, art. 43: se indica en % y no aplica a gases de la clase 2). Revisa el resultado con tu consejero de seguridad ADR.',
+ adr_ex:'Se imprime la cantidad total y el valor calculado por categoría. Usa kg de masa neta para sólidos, litros para líquidos y kg de masa bruta para objetos (consulta el 1.1.3.6.3 para el resto). Exige categoría de transporte en todas las líneas ADR, máximo 1000 puntos y no admite categoría 0. El cálculo es orientativo y no decide la exención.',
+ adr_mx:'Texto libre; no sustituye la comprobación de cada supuesto del ADR.',
+ adr_ins:'Esta web no genera ni sustituye las instrucciones escritas ni la identificación con foto. Sin esta confirmación no se emite un documento con mercancías peligrosas.',
+ env:'Mención adicional del 5.4.1.1.18. No procede para UN 3077 ni UN 3082, cuya designación ya la incluye.',
+ wst:'Se antepone «RESIDUO» a la designación (5.4.1.1.3.1), salvo que ya forme parte de ella.',
+ sus:'Solo si es una modificación de datos o un cambio de vehículo durante el servicio. El original se conserva.',
+ sig:'Opcional: los recuadros de sello y firma de la copia impresa no son requisito del DeCA.',
+ incpd:'Nombre, DNI/NIE y teléfono del conductor. No los exige la norma y el PDF es accesible para quien tenga el enlace.',
+ dpo:'Email o teléfono para ejercer derechos de protección de datos. Obligatorio si rellenas DNI o teléfono del conductor.',
+ foreign:'No se valida el formato de NIF/DNI.',
+ token:'Token «fine-grained» solo para los repositorios DeCA y DeCA-datos, con permisos Contents: Read and write y Pages: Read-only, y con caducidad.',
+ pass:'Muy recomendada. Cifra el token en este equipo; se pedirá al abrir la aplicación y no se guarda.',
+ rnd:'Hace la URL no adivinable.',
+ sync:'Se guarda en un repositorio <b>privado</b> aparte y se sincroniza al iniciar (empresas, mercancías, datos ADR…). La app se niega a usarlo si es público. <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).',
+ syncp:'Solo se sincroniza si la denominación parece de empresa (S.L., S.A., etc.). No marcar si es una persona física.',
+ lock:'Es un bloqueo contra cambios accidentales, no una medida de seguridad.',
+ dirs:'Se abren en otra pestaña y la app no les envía ningún dato: copia el nombre o el CIF y pégalo en su buscador. Úsalos solo con empresas.'};
+let tipT=null,tipEl=null;
+function showTip(el){const t=TIPS[el.dataset.tip];if(!t)return;clearTimeout(tipT);
+ if(tipEl&&tipEl!==el)tipEl.removeAttribute('aria-describedby');tipEl=el;
+ const b=$('tip');b.innerHTML=t;b.hidden=false;el.setAttribute('aria-describedby','tip');
+ const r=el.getBoundingClientRect(),bw=b.offsetWidth,bh=b.offsetHeight,vw=window.innerWidth||1024,vh=window.innerHeight||768;
+ let x=Math.min(Math.max(8,r.left),Math.max(8,vw-bw-8)),y=r.bottom+8;if(y+bh>vh-8&&r.top-bh-8>8)y=r.top-bh-8;
+ b.style.left=(x+(window.scrollX||0))+'px';b.style.top=(y+(window.scrollY||0))+'px';}
+function hideTip(now){clearTimeout(tipT);const f=()=>{$('tip').hidden=true;if(tipEl)tipEl.removeAttribute('aria-describedby');tipEl=null;};if(now)f();else tipT=setTimeout(f,180);}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&el!==tipEl)showTip(el);else if(el)clearTimeout(tipT);});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;const to=e.relatedTarget;if(to&&(el.contains(to)||$('tip').contains(to)))return;hideTip();});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el);});
+document.addEventListener('focusout',()=>hideTip());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip(true);});
+$('tip').addEventListener('mouseenter',()=>clearTimeout(tipT));$('tip').addEventListener('mouseleave',()=>hideTip());
 
 /* ---------- Librerías (SRI opcional) ---------- */
 const LIBS=[['jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],['pdflib','https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'],['qr','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js']];
@@ -184,7 +229,7 @@ const FORM={
  gh:[['h_nom','Nombre del conductor'],['h_dni','DNI/NIE del conductor'],['h_tel','Teléfono del conductor',0,'type="tel" autocomplete="tel"']],
  go:[['o_nom','Lugar / empresa de origen *',1],['o_dir','Dirección'],['o_loc','C.P. y población']],
  gd:[['d_nom','Lugar / empresa de destino *',1],['d_dir','Dirección'],['d_loc','C.P. y población']],
- gp:[['r_nom','Destinatario (nombre o razón social)'],['r_nif','NIF / CIF del destinatario'],['x_nom','Expedidor, si es distinto del cargador (nombre y dirección)'],['ins','Instrucciones del cargador'],['res','Reservas / observaciones al recibir la mercancía']]};
+ gp:[['ref_alb','Nº de albarán / referencia del cliente'],['r_nom','Destinatario (nombre o razón social)'],['r_nif','NIF / CIF del destinatario'],['x_nom','Expedidor, si es distinto del cargador (nombre y dirección)'],['ins','Instrucciones del cargador'],['res','Reservas / observaciones al recibir la mercancía']]};
 const LAB={};
 Object.entries(FORM).forEach(([g,fs])=>{$(g).innerHTML=fs.map(([id,lab,req,ex])=>{LAB[id]=lab.replace(' *','');ex=ex||'';
  return '<div><label for="'+id+'">'+lab+'</label><input id="'+id+'" maxlength="150" '+(req?'required aria-required="true" ':'')+(ex.includes('autocomplete')?'':'autocomplete="off" ')+ex+'></div>';}).join('');});
@@ -194,7 +239,7 @@ const ADMIN_HASH='7a86187ccf5fb6831dd763b619b1f3c9faa9d89560113382fac82f361d9e38
 const TXT=new TextEncoder();
 async function sha(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',TXT.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function setLock(on){document.querySelectorAll('.lock').forEach(c=>c.disabled=on);
- $('lockst').textContent=on?'Los ajustes (casillas) están bloqueados con sus valores por defecto. Es un bloqueo contra cambios accidentales, no una medida de seguridad.':'Ajustes desbloqueados hasta que cierres o recargues la página.';}
+ $('lockst').textContent=on?'Ajustes bloqueados con sus valores por defecto.':'Ajustes desbloqueados hasta que cierres o recargues la página.';}
 async function unlockSettings(){try{if((await sha($('adm').value))===ADMIN_HASH){setLock(false);$('adm').value='';}else log('Contraseña de ajustes incorrecta.','er');}catch(e){log('No se pudo comprobar la contraseña: '+e.message,'er');}}
 ['g_rnd','sync_on','sync_o','sync_d'].forEach(id=>$(id).checked=true);
 setLock(true);
@@ -324,7 +369,7 @@ function addLine(){const n=++lineN,d=document.createElement('div');d.className='
  '<div><label for="lt_'+n+'">Tipo de bulto</label><input id="lt_'+n+'" class="lt" list="dl_tb" maxlength="40" autocomplete="off"></div>'+
  '<div><label for="lp_'+n+'">Peso bruto (kg) *</label><input id="lp_'+n+'" class="lp" type="number" min="0" step="any" required aria-required="true"></div>'+
  '<button class="x" aria-label="Quitar línea de mercancía" onclick="this.closest(\'.lw\').remove()">✕</button></div>'+
- '<label><input type="checkbox" class="la" id="la_'+n+'"> Mercancía peligrosa (ADR)</label>'+
+ '<label data-tip="adr"><input type="checkbox" class="la" id="la_'+n+'"> Mercancía peligrosa (ADR)</label>'+
  '<div class="adr" hidden><div class="g">'+
  '<div><label for="lu_'+n+'">Nº ONU *</label><input id="lu_'+n+'" class="lu" list="dl_un" placeholder="UN1203" maxlength="8" autocomplete="off"></div>'+
  '<div><label for="ld_'+n+'">Designación oficial de transporte (con nombre técnico si procede) *</label><input id="ld_'+n+'" class="ld" list="dl_ds" maxlength="200" autocomplete="off"></div>'+
@@ -334,7 +379,7 @@ function addLine(){const n=++lineN,d=document.createElement('div');d.className='
  '<div><label for="lq_'+n+'">Cantidad total *</label><input id="lq_'+n+'" class="lq" type="number" min="0" step="any"></div>'+
  '<div><label for="lm_'+n+'">Unidad de la cantidad *</label><select id="lm_'+n+'" class="lm"><option>kg (masa bruta)</option><option>kg (masa neta)</option><option>L (volumen)</option><option>kg (NEQ, explosivos)</option></select></div>'+
  '<div><label for="lcat_'+n+'">Categoría de transporte (1.1.3.6)</label><select id="lcat_'+n+'" class="lcat"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>'+
- '</div><label><input type="checkbox" class="lev" id="le_'+n+'"> Peligrosa para el medio ambiente (mención adicional 5.4.1.1.18; no procede para UN 3077 ni UN 3082)</label><label><input type="checkbox" class="lwt" id="lw_'+n+'"> Residuo (se antepone «RESIDUO» a la designación)</label></div>';
+ '</div><label data-tip="env"><input type="checkbox" class="lev" id="le_'+n+'"> Peligrosa para el medio ambiente</label><label data-tip="wst"><input type="checkbox" class="lwt" id="lw_'+n+'"> Residuo</label></div>';
  $('lines').appendChild(d);}
 addLine();
 $('lines').addEventListener('change',e=>{const t=e.target,w=t.closest('.lw');if(!w)return;const set=(s,v)=>{const el=w.querySelector(s);if(el&&!el.value&&typeof v==='string')el.value=v;};
@@ -440,6 +485,7 @@ let lastPts=0,lastCats={};
 function readForm(upload){
  if(upload){const p=document.querySelector('.prop');if(p)vErr(p.id,'Confirma o descarta los datos propuestos (en azul) antes de generar el documento.');}
  ['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(k=>{if(!$(k).value.trim())vErr(k,'Campo obligatorio (art. 6 Orden FOM/2861/2012): '+LAB[k]+'.');});
+ ['c_nom','t_nom','r_nom','o_nom','d_nom'].forEach(k=>{if(looksUrl($(k).value))vErr(k,'«'+LAB[k]+'» contiene una dirección web: usa «Buscar datos que faltan» para obtener la denominación social, o escríbela.');});
  if(!$('foreign').checked){
   ['c_nif','t_nif'].forEach(k=>{if(!nifOk($(k).value))vErr(k,'El NIF de '+(k==='c_nif'?'cargador':'transportista')+' no es un NIF/CIF válido (formato o dígito de control).');});
   if($('r_nif').value.trim()&&!nifOk($('r_nif').value))vErr('r_nif','El NIF del destinatario no es válido.');
@@ -505,6 +551,7 @@ async function buildPdf(code,url,lines,now,preview){
   d.setFont('helvetica','normal');d.setFontSize(6.3);ink(INK);
   [['Origen: ',qo],['Destino: ',qd]].forEach(([k,v])=>{clip(k+v,2).forEach(t=>{d.text(t,R-40,ty);ty+=2.6;});});
   ink(NAVY);d.setFont('helvetica','bold');d.setFontSize(13);d.text('Nº '+code,L,44);
+  if($('ref_alb').value.trim()){d.setFont('helvetica','normal');d.setFontSize(9);ink(INK);d.text('Albarán / ref.: '+g('ref_alb').slice(0,30),L+55,44);}
   d.setFont('helvetica','normal');d.setFontSize(8.5);ink(INK);
   if(first){d.text('Emisión: '+now.toLocaleString('es-ES')+'    Fecha de realización del transporte: '+dt,L,50);
    if(sus){ink([170,0,0]);d.text('Sustituye y anula el DeCA nº '+sus+' (conservado a efectos de trazabilidad)',L,54.5);}}
@@ -603,24 +650,43 @@ async function verify(url,el){
 
 /* ---------- Escaneo de albarán / CMR con la cámara (OCR en el navegador) ---------- */
 const TESS={lib:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',lang:'spa+eng+fra+deu',langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
-let tessP=null,ocrUndo=null;
+let tessP=null,ocrUndo=null,OCRD=[];
 function loadTess(){if(window.Tesseract)return Promise.resolve();
  if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS.lib;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('No se pudo cargar el motor de lectura (sin conexión o bloqueado).'));};document.head.appendChild(s);});
  return tessP;}
-function prepImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const M=2200,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-  const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
-  const id=x.getImageData(0,0,cv.width,cv.height),p=id.data;let lo=255,hi=0;
-  for(let i=0;i<p.length;i+=4){const v=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=v;if(v<lo)lo=v;if(v>hi)hi=v;}
+function prepImage(file,rot){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const big=Math.max(im.width,im.height),k=big<1600?1600/big:Math.min(1,2200/big);
+  let cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  let x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  if(rot){const c2=document.createElement('canvas'),q=rot%180!==0;c2.width=q?cv.height:cv.width;c2.height=q?cv.width:cv.height;
+   const y2=c2.getContext('2d');y2.translate(c2.width/2,c2.height/2);y2.rotate(rot*Math.PI/180);y2.drawImage(cv,-cv.width/2,-cv.height/2);cv=c2;x=cv.getContext('2d');}
+  const id=x.getImageData(0,0,cv.width,cv.height),p=id.data,hist=new Uint32Array(256);
+  for(let i=0;i<p.length;i+=4){const v=Math.round(.299*p[i]+.587*p[i+1]+.114*p[i+2]);p[i]=v;hist[v]++;}
+  const tot=p.length/4;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=tot*.01){lo=v;break;}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=tot*.01){hi=v;break;}}
   const sc=hi>lo?255/(hi-lo):1;for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-lo)*sc));p[i]=p[i+1]=p[i+2]=v;}
   x.putImageData(id,0,0);res(cv);};
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('No se pudo leer la imagen.'));};im.src=url;});}
+function grayOf(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,g=new Uint8Array(cv.width*cv.height);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=d[i];return g;}
 
 /*OCR-PARSE-START*/
+const SRC={
+ t:'transportista(?: efectivo)?|porteador|carrier|transporteur|frachtf[uü]hrer|承运人|承运商|运输公司',
+ c:'cargador(?: contractual)?|remitente|expedidor|sender|shipper|consignor|exp[eé]diteur|chargeur|absender|versender|auftraggeber|发货人|托运人|发件人',
+ r:'destinatario|consignatario|consignee|destinataire|empf[aä]nger|收货人|收件人',
+ ref:'albar[aá]n|delivery\\s*note|delivery\\s*slip|packing\\s*(?:slip|list)|lieferschein(?:nummer)?|lieferanten?|bon\\s+de\\s+livraison|bordereau\\s+de\\s+livraison|送货单|发货单|出库单',
+ ori:'lugar y fecha de carga|lugar de carga|punto de carga|origen|recogida|place of taking over|place of loading|loading place|lieu de chargement|lieu de prise en charge|ladeort|beladestelle|abholung|装货地|发货地|起运地',
+ dst:'lugar de entrega|punto de entrega|destino|descarga|place of delivery|delivery place|delivery address|place of unloading|unloading place|lieu de livraison|lieu de d[eé]chargement|lieferort|entladestelle|abladestelle|交货地|卸货地|目的地',
+ fecha:'fecha(?: de (?:carga|entrega|emisi[oó]n|salida|servicio))?|date de chargement|date|datum|装货日期|日期',
+ peso:'peso(?: bruto| neto)?|gross weight|weight|poids(?: brut)?|(?:brutto)?gewicht|毛重|重量',
+ desc:'descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto|description(?: of goods)?|nature of (?:the )?goods|goods|d[eé]signation(?: de la marchandise)?|marchandise|nature de la marchandise|warenbezeichnung|bezeichnung(?: des gutes)?|art der ware|货物名称|货物描述|品名',
+ mat:'matr[ií]cula|kennzeichen|immatriculation|plaque|plate|registration(?: no\\.?)?|车牌号?|vehicle',
+ dom:'domicilio(?: social| fiscal)?|direcci[oó]n(?: postal)?|address|adresse|anschrift|地址',
+ nif:'n\\.?i\\.?f\\.?|c\\.?i\\.?f\\.?|vat(?: no\\.?)?|tva|ust-?idnr\\.?|税号'};
 const ADDR=/(?:(?:^|\s)c\/|\b(?:calle|avda\.?|avenida|pol[ií]gono|pol\.|ctra\.?|carretera|plaza|paseo|camino|nave|rue|avenue|boulevard|chemin|route|stra(?:ß|ss)e|str\.|weg|platz|allee|road|street|st\.|lane|industrial)(?=\W|$)|[路街道号號])/i;
-const ROLE=[['t',/transportista|porteador|carrier|transporteur|frachtf[uü]hrer|承运人|承运商|运输公司/i],
- ['c',/cargador|remitente|expedidor|sender|shipper|consignor|exp[eé]diteur|chargeur|absender|versender|auftraggeber|发货人|托运人|发件人/i],
- ['r',/destinatario|consignatario|consignee|destinataire|empf[aä]nger|收货人|收件人/i]];
+const ROLE=[['t',new RegExp(SRC.t,'i')],['c',new RegExp(SRC.c,'i')],['r',new RegExp(SRC.r,'i')]];
+const ORI=new RegExp(SRC.ori,'i'),DST=new RegExp(SRC.dst,'i');
+const LBLALL=[SRC.ori,SRC.dst,SRC.ref,SRC.t,SRC.c,SRC.r,SRC.peso,SRC.fecha,SRC.desc,SRC.mat,SRC.dom,SRC.nif].join('|');
+const LABELRE=new RegExp('^[^A-Za-z0-9À-ÿ\\u3400-\\u9fff]*((?:'+LBLALL+')(?![A-Za-zÀ-ÿ])(?:\\s*(?:n[ºo°]\\.?|nr\\.?|num\\.?|no\\.?)(?![A-Za-zÀ-ÿ]))?)\\s*[:\\-–]?\\s*(.*)$','i');
 const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|shipper|consignor|consignee|carrier|name|company|exp[eé]diteur|destinataire|transporteur|chargeur|absender|empf[aä]nger|frachtf[uü]hrer|firma|发货人|托运人|发件人|收货人|收件人|承运人|承运商)\s*(?:\([^)]*\))?\s*[:\-]?\s*/i;
 function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
  return /[A-Za-zÀ-ÿ\u3400-\u9fff]{2}/.test(t)&&t.length>=2?t.slice(0,120):'';}
@@ -636,7 +702,8 @@ function place(a){if(!a||!a.length)return null;let name=a[0],dir='',loc='';const
  name=name.replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT)\b.*$/i,'').replace(/[,\s]+$/,'').trim();
  return name?{name:name.slice(0,150),dir:dir.slice(0,150),loc:loc.slice(0,150)}:null;}
 const tbOf=t=>{t=String(t).toLowerCase();return /pal|托盘/.test(t)?'Palé':/caja|box|carton|karton|colis|kiste|箱/.test(t)?'Caja':/saco|sack/.test(t)?'Saco':/bid|drum|f[uü]sser|f[uü]t|桶/.test(t)?'Bidón':/rollo|roll|rouleau|卷/.test(t)?'Rollo':'Otros';};
-function parseDocText(text){
+function parseDocText(text,opts){
+ opts=opts||{};const strict=!!opts.strict,low=opts.low||new Set(),doubts=[],isLow=ln=>low.has(ln);
  let T0=String(text).replace(/：/g,': ').replace(/，/g,', ').replace(/（/g,'(').replace(/）/g,')');
  T0=T0.replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1');
  const L=T0.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
@@ -646,12 +713,12 @@ function parseDocText(text){
  L.forEach((ln,i)=>{if(SKIP.test(ln))return;
   const roleOf=()=>{for(const j of [i,i-1,i-2]){if(j<0)continue;const hit=ROLE.find(([r,re])=>re.test(L[j]));if(hit)return hit[0];}return null;};
   const nameOf=idx=>{let n=cleanName(ln.slice(0,idx));if(!n&&i>0&&!SKIP.test(L[i-1]))n=cleanName(L[i-1]);if(!n)n=cleanName(ln.slice(idx));return n;};
+  const add=(rec,role)=>{if(isLow(ln)){doubts.push({t:'nif',nif:rec.nif,name:rec.name,why:'lectura poco nítida'});return;}if(role&&!found[role])found[role]=rec;else unas.push(rec);};
   let m,any=false;NIFRE.lastIndex=0;
-  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;any=true;
-   const rec={nif:v,name:nameOf(m.index),i},role=roleOf();if(role&&!found[role])found[role]=rec;else unas.push(rec);}
-  if(!any){const fm=ln.match(VATRE);if(fm&&!/^ES/i.test(fm[1])){
-   const rec={nif:fm[1].replace(/\s/g,'').toUpperCase(),name:nameOf(fm.index),i,foreign:true},role=roleOf();if(role&&!found[role])found[role]=rec;else unas.push(rec);}}});
- ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
+  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;any=true;add({nif:v,name:nameOf(m.index),i},roleOf());}
+  if(!any){const fm=ln.match(VATRE);if(fm&&!/^ES/i.test(fm[1]))add({nif:fm[1].replace(/\s/g,'').toUpperCase(),name:nameOf(fm.index),i,foreign:true},roleOf());}});
+ if(strict)unas.forEach(u=>doubts.push({t:'nif',nif:u.nif,name:u.name,why:'sin identificar de quién es'}));
+ else ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
  ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
   for(const ln of L){if(SKIP.test(ln))continue;const x=ln.match(new RegExp('^(?:'+re.source+')[^:]{0,30}:\\s*(.{2,})$','i'));
    if(x){const n=cleanName(x[1]);if(n){if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:L.indexOf(ln)};break;}}}});
@@ -663,47 +730,122 @@ function parseDocText(text){
  for(const x of T2.matchAll(/\b(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/g)){if(!BL.includes(x[2])){R.mat=x[1]+' '+x[2];break;}}
  if(!R.mat){m=T2.match(/\b([A-Z]{1,2})\s?-?\s?(\d{4})\s?-?\s?([A-Z]{1,2})\b/);if(m)R.mat=m[1]+' '+m[2]+' '+m[3];}
  const PL='([A-Z0-9](?=[A-Z0-9 \\-]*\\d)[A-Z0-9 \\-]{2,11}[A-Z0-9])';
- if(!R.mat){m=T2.match(new RegExp('(?:kennzeichen|immatriculation|plaque|plate|registration(?: no\\.?)?|车牌号?|matr[ií]cula|vehicle)\\s*[:#]?\\s*'+PL,'i'));if(m)R.mat=m[1].trim().toUpperCase();}
+ if(!R.mat){m=T2.match(new RegExp('(?:'+SRC.mat+')\\s*[:#]?\\s*'+PL,'i'));if(m)R.mat=m[1].trim().toUpperCase();}
  if(!R.rem){m=T2.match(new RegExp('(?:remolque|semirremolque|trailer|anh[aä]nger|remorque|semi-?remorque|挂车)\\s*[:#]?\\s*'+PL,'i'));if(m)R.rem=m[1].trim().toUpperCase();}
- const WR=/(\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:(?:kgs?|kilos?|kilogramos?|kilogrammes?|kilogramm)(?![A-Za-z])|公斤|千克)/i;let w=null;
- for(const ln of L){if(/peso|bruto|gross|poids|gewicht|brutto|毛重|重量/i.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}}
- if(w==null)for(const ln of L){const x=ln.match(WR);if(x){w=parseNum(x[1]);break;}}
- if(w>0)R.peso=w;
+ const WR=/(\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:(?:kgs?|kilos?|kilogramos?|kilogrammes?|kilogramm)(?![A-Za-z])|公斤|千克)/i,WLBL=new RegExp(SRC.peso,'i');
+ let w=null,wl=null;
+ for(const ln of L){if(WLBL.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);wl=ln;break;}}}
+ if(w==null)for(const ln of L){const x=ln.match(WR);if(x){const v=parseNum(x[1]);if(strict){doubts.push({t:'peso',v:v+' kg',why:'sin la etiqueta «peso»'});break;}w=v;wl=ln;break;}}
+ if(w>0){if(isLow(wl))doubts.push({t:'peso',v:w+' kg',why:'lectura poco nítida'});else if(w>44000||w<1)doubts.push({t:'peso',v:w+' kg',why:'peso poco plausible'});else R.peso=w;}
  const BR=/(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|palettes?|paletten|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?|packages?|pieces?|cartons?|colis|kartons?|kisten?|packst[uü]cke|sacks?|drums?|f[uü]sser|f[uü]ts?|rolls?|rouleaux?|托盘|箱|件|桶|卷)(?![A-Za-z])/i;
- for(const ln of L){const x=ln.match(BR);if(x){R.bul=x[1];R.tb=tbOf(x[2]);break;}}
- for(const ln of L){const x=ln.match(/^(?:descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto|description(?: of goods)?|nature of (?:the )?goods|goods|d[eé]signation(?: de la marchandise)?|marchandise|nature de la marchandise|warenbezeichnung|bezeichnung(?: des gutes)?|art der ware|ware|货物名称|货物描述|品名|货物)\s*[:\-]\s*(.{3,})$/i);if(x){R.desc=x[1].trim().slice(0,200);break;}}
+ for(const ln of L){const x=ln.match(BR);if(x){if(isLow(ln)){doubts.push({t:'bultos',v:x[0],why:'lectura poco nítida'});break;}R.bul=x[1];R.tb=tbOf(x[2]);break;}}
+ const DESC=new RegExp('^(?:'+SRC.desc+')\\s*[:\\-]\\s*(.{3,})$','i');
+ for(const ln of L){const x=ln.match(DESC);if(x){if(isLow(ln))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});else R.desc=x[1].trim().slice(0,200);break;}}
+ const REFRE=new RegExp('(?:'+SRC.ref+')(?![A-Za-zÀ-ÿ])','i');
+ const tokOk=t=>/^[A-Z0-9][A-Z0-9\/\-.]{2,24}$/i.test(t)&&/\d/.test(t)&&!/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(t);
+ const refFrom=s=>{s=s.replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|number|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'');
+  for(const t of s.split(/\s+/)){const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;if(/^[A-Za-zÀ-ÿ]{2,}$/.test(c))break;}return '';};
+ for(let i=0;i<L.length;i++){const mm=L[i].match(REFRE);if(!mm)continue;let v=refFrom(L[i].slice(mm.index+mm[0].length));
+  if(!v&&i+1<L.length&&!LABELRE.test(L[i+1]))v=refFrom(L[i+1]);
+  if(v){if(isLow(L[i]))doubts.push({t:'ref',v,why:'lectura poco nítida'});else R.ref=v;break;}}
  for(const ln of L){const x=ln.match(/\bUN\s?(\d{4})\b(.*)$/i);if(x){R.un='UN'+x[1];const rest=x[2].replace(/^[\s,:;.\-–]+/,''),parts=rest.split(/\s*,\s*/);
   const ge=rest.match(/\b(?:GE|PG|packing group|verpackungsgruppe|groupe d'emballage)\s*[:.]?\s*(III|II|I)\b/i),tn=rest.match(/\(([B-E](?:\/[D-E])?)\)/),cl=rest.match(/(?:\b(?:clase|class|classe|klasse)|类别)\s*[:.]?\s*([1-9](?:\.\d)?)/i);
   if(ge)R.ge=ge[1].toUpperCase();if(tn)R.tn='('+tn[1]+')';
   if(cl)R.pl=cl[1];else if(parts[1]&&/^[1-9](?:\.\d)?(?:\s*\([1-9](?:\.\d)?\))?$/.test(parts[1]))R.pl=parts[1];
   const ds=parts[0].replace(/\b(?:GE|PG)\b.*$/i,'').trim();if(ds.length>2)R.ds=ds.slice(0,150);break;}}
  const DT=[[/\b(\d{4})-(\d{2})-(\d{2})\b/,x=>[x[1],x[2],x[3]]],[/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日?/,x=>[x[1],x[2],x[3]]],[/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/,x=>[x[3].length===2?'20'+x[3]:x[3],x[2],x[1]]]];
- let first=null;
+ const STRONG=/carga|salida|servicio|entrega|loading|chargement|ladedatum|delivery date|装货/i,OTHER=/impresi[oó]n|emisi[oó]n|factura|vencim|pedido|print|invoice|issue|order|rechnung|facture|bestell/i,GENERIC=new RegExp(SRC.fecha,'i');
+ const fmtD=d=>d.split('-').reverse().join('/');let fecha=null,weak=null,loose=null;
  for(const ln of L){let hit=null;for(const [re,f] of DT){const x=ln.match(re);if(x){const [y,mo,d]=f(x);hit=y+'-'+pad(+mo)+'-'+pad(+d);break;}}
-  if(hit){if(!first)first=hit;if(/carga|fecha|date|servicio|salida|datum|chargement|loading|装货|日期/i.test(ln)){first=hit;break;}}}
- if(first)R.fecha=first;
- const ORI=/lugar y fecha de carga|lugar de carga|punto de carga|origen|recogida|place of taking over|place of loading|loading place|lieu de chargement|lieu de prise en charge|ladeort|beladestelle|abholung|装货地|发货地|起运地/i,
-  DST=/lugar de entrega|punto de entrega|destino|descarga|place of delivery|delivery place|delivery address|place of unloading|unloading place|lieu de livraison|lieu de d[eé]chargement|lieferort|entladestelle|abladestelle|交货地|卸货地|目的地/i;
+  if(!hit)continue;
+  if(OTHER.test(ln)){doubts.push({t:'fecha',v:fmtD(hit),why:'es otra fecha (impresión, emisión, factura…)'});continue;}
+  if(isLow(ln)){doubts.push({t:'fecha',v:fmtD(hit),why:'lectura poco nítida'});continue;}
+  if(STRONG.test(ln)){fecha=hit;break;}
+  if(GENERIC.test(ln)){if(!weak)weak=hit;}else if(!loose)loose=hit;}
+ if(fecha||weak)R.fecha=fecha||weak;else if(loose){if(strict)doubts.push({t:'fecha',v:fmtD(loose),why:'sin la etiqueta «fecha»'});else R.fecha=loose;}
  const blockAfter=re=>{const i=L.findIndex(l=>re.test(l));if(i<0)return null;const f=L[i].replace(re,'').replace(/^[\s:.\-–]+/,'').trim(),a=f?[f]:[];
-  for(let k=1;k<=4&&a.length<4;k++){const l=L[i+k];if(!l)break;if(ORI.test(l)||DST.test(l)||ROLE.some(([r,x])=>x.test(l)))break;a.push(l);}return a;};
- R.o=place(blockAfter(ORI));R.d=place(blockAfter(DST));
+  for(let k=1;k<=4&&a.length<4;k++){const l=L[i+k];if(!l)break;if(ORI.test(l)||DST.test(l)||ROLE.some(([r,x])=>x.test(l)))break;a.push(l);}return {a,low:isLow(L[i])};};
+ const cpOk=loc=>{const x=String(loc).match(/^(\d{5})\b/);return !x||(+x[1].slice(0,2)>=1&&+x[1].slice(0,2)<=52);};
+ const mk=(key,b)=>{if(!b)return null;const p=place(b.a);if(!p)return null;if(b.low){doubts.push({t:key,v:p.name,why:'lectura poco nítida'});return null;}
+  if(!cpOk(p.loc)){doubts.push({t:key,v:p.loc,why:'C.P. inusual'});p.loc='';}return p;};
+ R.o=mk('origen',blockAfter(ORI));R.d=mk('destino',blockAfter(DST));
+ R.doubts=doubts;
  return R;}
 /*OCR-PARSE-END*/
 
-const OCRF=['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','t_rem','o_nom','o_dir','o_loc','d_nom','d_dir','d_loc','r_nom','r_nif'];
-function applyOcr(text){
- const R=parseDocText(text),filled=[],notes=[];
+/*LAYOUT-START*/
+function detectRules(g,w,h){
+ const DARK=110,GAP=2;
+ const scan=(n,m,at,minLen,maxT)=>{const out=[];let open=[];
+  const close=o=>{if(o.last-o.first+1<=maxT)out.push({p:(o.first+o.last)/2,a:o.a,b:o.b});};
+  for(let i=0;i<n;i++){const runs=[];let s=-1,gap=0;
+   for(let j=0;j<m;j++){if(at(i,j)<DARK){if(s<0)s=j;gap=0;}else if(s>=0){gap++;if(gap>GAP){const e=j-gap;if(e-s+1>=minLen)runs.push([s,e]);s=-1;gap=0;}}}
+   if(s>=0){const e=m-1-gap;if(e-s+1>=minLen)runs.push([s,e]);}
+   const next=[];
+   for(const r of runs){const seg=open.find(o=>o.last===i-1&&r[0]<=o.b&&r[1]>=o.a);
+    if(seg){seg.last=i;seg.a=Math.min(seg.a,r[0]);seg.b=Math.max(seg.b,r[1]);next.push(seg);open=open.filter(o=>o!==seg);}else next.push({first:i,last:i,a:r[0],b:r[1]});}
+   open.forEach(close);open=next;}
+  open.forEach(close);return out;};
+ return {h:scan(h,w,(i,j)=>g[i*w+j],Math.round(w*.10),14).map(o=>({y:o.p,x0:o.a,x1:o.b})),
+         v:scan(w,h,(i,j)=>g[j*w+i],Math.round(h*.05),14).map(o=>({x:o.p,y0:o.a,y1:o.b}))};}
+function collectWords(d){const out=[];
+ const add=wd=>{if(!wd||!wd.bbox||typeof wd.text!=='string')return;const t=wd.text.trim();if(!t)return;out.push({t,c:wd.confidence==null?100:wd.confidence,x0:wd.bbox.x0,y0:wd.bbox.y0,x1:wd.bbox.x1,y1:wd.bbox.y1});};
+ if(d&&Array.isArray(d.words)&&d.words.length)d.words.forEach(add);
+ else((d&&d.blocks)||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(add))));
+ return out;}
+function buildCells(words,rules){
+ words=words.filter(w=>w.c>=35&&/[^\s|_.\-—]/.test(w.t));if(!words.length)return {cells:[],mh:0};
+ const hs=words.map(w=>w.y1-w.y0).sort((a,b)=>a-b),mh=hs[Math.floor(hs.length/2)]||10,V=(rules&&rules.v)||[];
+ const ws=[...words].sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1)),lines=[];
+ ws.forEach(w=>{const yc=(w.y0+w.y1)/2;let ln=lines[lines.length-1];if(!ln||Math.abs(yc-ln.yc)>.7*mh){ln={yc,words:[]};lines.push(ln);}ln.words.push(w);ln.yc=ln.words.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/ln.words.length;});
+ const cells=[];
+ lines.forEach((ln,li)=>{ln.words.sort((a,b)=>a.x0-b.x0);let cur=null;
+  ln.words.forEach(w=>{const split=cur&&((w.x0-cur.x1>Math.max(2.2*mh,25))||V.some(v=>v.x>cur.x1-2&&v.x<w.x0+2&&v.y0<=ln.yc&&v.y1>=ln.yc));
+   if(!cur||split){cur={t:[w.t],cs:[w.c],x0:w.x0,y0:w.y0,x1:w.x1,y1:w.y1,li};cells.push(cur);}
+   else{cur.t.push(w.t);cur.cs.push(w.c);cur.x1=Math.max(cur.x1,w.x1);cur.y0=Math.min(cur.y0,w.y0);cur.y1=Math.max(cur.y1,w.y1);}});});
+ cells.forEach(c=>{c.text=c.t.join(' ').replace(/\s+/g,' ').trim();c.conf=c.cs.reduce((s,x)=>s+x,0)/c.cs.length;});
+ return {cells,mh};}
+/* Reconstruye el texto "ETIQUETA: valor" usando la posición: el valor debe estar a la derecha de su etiqueta
+   (en el mismo recuadro) o justo debajo, sin cruzar una línea de recuadro. */
+function layoutText(words,rules){
+ const {cells,mh}=buildCells(words,rules);if(!cells.length)return {text:'',low:new Set(),cells:[]};
+ const H=(rules&&rules.h)||[],norm=s=>String(s).replace(/\s+/g,' ').trim();
+ const lab=cells.map(c=>{const m=c.text.match(LABELRE);return m?{label:m[1].trim(),rest:m[2].trim()}:null;});
+ const used=cells.map(()=>false),vi=cells.map(()=>[]),val=cells.map(()=>null);
+ cells.forEach((c,i)=>{if(!lab[i])return;
+  if(lab[i].rest.replace(/[^A-Za-z0-9À-ÿ\u3400-\u9fff]/g,'').length>=2){val[i]=lab[i].rest;return;}
+  const cand=cells.map((d,j)=>j).filter(j=>j!==i&&!used[j]&&!lab[j]&&cells[j].y0>=c.y1-.3*mh).sort((a,b)=>cells[a].y0-cells[b].y0);
+  let lastY=c.y1,cnt=0;
+  for(const j of cand){if(cnt>=3)break;const d=cells[j];
+   if(!(d.x0>=c.x0-1.5*mh&&d.x0<=c.x1+4*mh))continue;
+   if(d.y0-lastY>1.9*mh)break;
+   if(H.some(r=>r.y>lastY-2&&r.y<d.y0+2&&r.x1>=d.x0&&r.x0<=d.x1))break;
+   used[j]=true;vi[i].push(j);lastY=d.y1;cnt++;}
+  if(vi[i].length)val[i]=cells[vi[i][0]].text;});
+ const out=[],low=new Set(),order=cells.map((c,i)=>i).sort((a,b)=>cells[a].li-cells[b].li||cells[a].x0-cells[b].x0);
+ order.forEach(i=>{if(used[i])return;const c=cells[i];
+  if(lab[i]){const lines=[lab[i].label+': '+(val[i]||''),...vi[i].slice(1).map(j=>cells[j].text)];
+   const lowL=c.conf<60||vi[i].some(j=>cells[j].conf<60);
+   lines.forEach(s=>{const t=norm(s);out.push(t);if(lowL&&/[A-Za-z0-9]/.test(t.replace(/^[^:]*:/,'')))low.add(t);});}
+  else{out.push(c.text);if(c.conf<60)low.add(norm(c.text));}});
+ return {text:out.join('\n'),low,cells};}
+/*LAYOUT-END*/
+
+const OCRF=['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','t_rem','o_nom','o_dir','o_loc','d_nom','d_dir','d_loc','r_nom','r_nif','ref_alb'];
+function ocrPut(el,v){v=String(v==null?'':v).trim();if(!el||!v||el.value.trim())return false;el.value=v;el.classList.add('ocr');return true;}
+const DLB={ref:'Nº de albarán',peso:'Peso',fecha:'Fecha',bultos:'Bultos','descripción':'Descripción',origen:'Origen',destino:'Destino'};
+function applyOcr(text,low,info){
+ const R=parseDocText(text,{strict:true,low}),filled=[],notes=[];
  const w=document.querySelector('.lw'),q=s=>w?w.querySelector(s):null;
  const snap={f:{},l:null};OCRF.forEach(k=>snap.f[k]=$(k).value);
  if(w)snap.l={ln:q('.ln').value,lb:q('.lb').value,lt:q('.lt').value,lp:q('.lp').value,la:q('.la').checked,lu:q('.lu').value,ld:q('.ld').value,lh:q('.lh').value,lg:q('.lg').value,lk:q('.lk').value};
  ocrUndo=snap;
- const put=(el,v)=>{v=String(v==null?'':v).trim();if(!el||!v||el.value.trim())return false;el.value=v;el.classList.add('ocr');return true;};
- const setF=(id,v)=>{if(put($(id),v))filled.push(LAB[id]||id);};
+ const put=ocrPut,setF=(id,v)=>{if(put($(id),v))filled.push(LAB[id]||id);};
  [['c','c_nom','c_nif',['c_dir']],['t','t_nom','t_nif',[]],['r','r_nom','r_nif',[]]].forEach(([g,nom,nif,ex])=>{const f=R.nif[g];if(!f)return;
   setF(nif,f.nif);if(f.foreign&&!$('foreign').checked){$('foreign').checked=true;notes.push('Se ha activado «Permitir identificadores no españoles» porque el documento trae un identificador fiscal extranjero.');}const key=nrm(f.nif);
   for(const [n,p] of Object.entries(CLD.prof[g]||{})){if(key&&p&&nrm(p[nif]||'')===key){setF(nom,n);ex.forEach(k=>{if(typeof p[k]==='string')setF(k,p[k]);});break;}}
   setF(nom,f.name);if(g==='c'&&f.dir)setF('c_dir',f.dir);});
- setF('t_mat',R.mat);setF('t_rem',R.rem);
+ setF('t_mat',R.mat);setF('t_rem',R.rem);setF('ref_alb',R.ref);
  if(R.o){setF('o_nom',R.o.name);setF('o_dir',R.o.dir);setF('o_loc',R.o.loc);}
  if(R.d){setF('d_nom',R.d.name);setF('d_dir',R.d.dir);setF('d_loc',R.d.loc);}
  if(w){
@@ -719,14 +861,18 @@ function applyOcr(text){
    filled.push('Datos ADR (revisa y añade la cantidad)');}}
  const miss=[];['c_nom','c_nif','c_dir','t_nom','t_nif','t_mat','o_nom','d_nom','f_srv'].forEach(id=>{if(!$(id).value.trim())miss.push([id,LAB[id]||id]);});
  if(w){if(!q('.ln').value.trim())miss.push([q('.ln').id,'Descripción de la mercancía']);if(!q('.lp').value)miss.push([q('.lp').id,'Peso bruto']);}
-const badF=[...OCRF,'f_srv'].filter(id=>[...$(id).value].some(ch=>!okc(ch)));if(w&&[...q('.ln').value].some(ch=>!okc(ch)))badF.push('ln');
+ const badF=[...OCRF,'f_srv'].filter(id=>[...$(id).value].some(ch=>!okc(ch)));if(w&&[...q('.ln').value].some(ch=>!okc(ch)))badF.push('ln');
  if(badF.length)notes.push('Hay caracteres que el PDF no puede imprimir (p. ej. chinos) en: '+badF.map(id=>LAB[id]||'Descripción de la mercancía').join(', ')+'. Escríbelos en alfabeto latino (p. ej. pinyin) para que salgan en el documento.');
- let html=filled.length?'<p class="ok">Rellenado automáticamente (marcado en amarillo, revísalo): '+esc([...new Set(filled)].join(', '))+'. Solo se rellena la primera línea de mercancía.</p>':'<p class="er">No he podido reconocer datos útiles. Prueba con otra foto (más luz, de frente, sin reflejos) o escríbelos a mano.</p>';
-
+ let html=filled.length?'<p class="ok">Rellenado automáticamente (marcado en amarillo, revísalo): '+esc([...new Set(filled)].join(', '))+'. Solo se rellena la primera línea de mercancía.</p>':'<p class="er">No he podido reconocer datos útiles con seguridad. Prueba con otra foto (más luz, de frente, sin reflejos), gira la imagen si el texto sale de lado, o escríbelos a mano.</p>';
+ if(info){html+='<p><small>'+(info.boxes?'Se han detectado recuadros ('+info.h+' líneas horizontales y '+info.v+' verticales): cada dato se busca a la derecha o justo debajo de su etiqueta, dentro de su recuadro. ':'No se han detectado recuadros. ')+'Fiabilidad media de la lectura: '+Math.round(info.conf)+' %.'+(info.conf<60?' Es baja: revisa todo con cuidado.':'')+'</small></p>';}
  html+=notes.map(n=>'<p class="er">'+esc(n)+'</p>').join('');
- if(R.fecha)html+='<p>Fecha detectada en el documento: '+esc(R.fecha.split('-').reverse().join('/'))+'. Indica tú la fecha y hora de inicio del servicio.</p>';
+ OCRD=R.doubts.filter(d=>d.t==='nif');
+ if(R.doubts.length){html+='<p><b>Datos encontrados pero dudosos (no se han aplicado):</b></p><ul>'+R.doubts.map(d=>{
+   if(d.t==='nif'){const i=OCRD.indexOf(d);return '<li>CIF/NIF '+esc(d.nif)+(d.name?' ('+esc(d.name)+')':'')+' — '+esc(d.why)+'. Usar como: '+['c','t','r'].map(g=>'<button type="button" class="s q" data-assign="'+g+':'+i+'">'+esc(LBLG[g])+'</button>').join(' ')+'</li>';}
+   return '<li>'+esc(DLB[d.t]||d.t)+': '+esc(d.v)+' — '+esc(d.why)+'</li>';}).join('')+'</ul>';}
+ if(R.fecha)html+='<p>Fecha detectada junto a su etiqueta: '+esc(R.fecha.split('-').reverse().join('/'))+'. Indica tú la fecha y hora de inicio del servicio.</p>';
  if(miss.length)html+='<p>Faltan por completar: '+miss.map(([id,l])=>'<button class="s" data-focus="'+esc(id)+'">'+esc(l)+'</button>').join(' ')+'</p>';
- html+='<button class="s" id="ocrundo">Deshacer lectura</button><details><summary>Texto reconocido</summary><textarea readonly rows="8" aria-label="Texto reconocido">'+esc(text)+'</textarea></details>';
+ html+='<button class="s" id="ocrundo">Deshacer lectura</button><details><summary>Texto reconocido (ordenado por etiquetas)</summary><textarea readonly rows="8" aria-label="Texto reconocido">'+esc(text)+'</textarea></details>';
  $('ocrres').innerHTML=html;}
 function ocrRevert(){if(!ocrUndo)return;
  Object.entries(ocrUndo.f).forEach(([k,v])=>{$(k).value=v;$(k).classList.remove('ocr');});
@@ -737,15 +883,72 @@ function ocrRevert(){if(!ocrUndo)return;
 async function scanPick(inp){
  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  const say=t=>{$('ocrst').textContent=t;};$('ocrres').innerHTML='';
- try{say('Preparando la imagen…');const cv=await prepImage(f);
+ try{say('Preparando la imagen…');const cv=await prepImage(f,parseInt($('ocrRot').value,10)||0);
+  say('Buscando recuadros…');const rules=detectRules(grayOf(cv),cv.width,cv.height),boxes=rules.h.length>=3&&rules.v.length>=2;
   say('Cargando el motor de lectura (la primera vez descarga varios MB)…');await loadTess();
   const wk=await Tesseract.createWorker(($('ocrLang')&&$('ocrLang').value)||TESS.lang,1,{langPath:TESS.langPath,logger:m=>{if(m.status)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
-  say('Leyendo el documento…');const r=await wk.recognize(cv);await wk.terminate();
-  say('Lectura terminada. Revisa los datos marcados en amarillo.');applyOcr((r.data&&r.data.text)||'');
+  try{await wk.setParameters({tessedit_pageseg_mode:boxes?'11':'3',preserve_interword_spaces:'1'});}catch(e){}
+  say('Leyendo el documento…');const r=await wk.recognize(cv,{},{blocks:true,text:true});await wk.terminate();
+  const words=collectWords(r.data),lay=layoutText(words,rules),raw=(r.data&&r.data.text)||'';
+  const text=lay.text&&lay.text.length>20?lay.text:raw,conf=words.length?words.reduce((s,x)=>s+x.c,0)/words.length:((r.data&&r.data.confidence)||0);
+  say('Lectura terminada. Revisa los datos marcados en amarillo.');applyOcr(text,lay.low,{boxes,conf,h:rules.h.length,v:rules.v.length});
  }catch(e){say('');log('No se pudo leer el documento: '+e.message,'er');}}
-$('ocrres').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b){const el=$(b.dataset.focus);if(el){el.scrollIntoView({block:'center'});el.focus();}return;}if(e.target.id==='ocrundo')ocrRevert();});
+$('ocrres').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(b){const el=$(b.dataset.focus);if(el){el.scrollIntoView({block:'center'});el.focus();}return;}
+ const a=e.target.closest('[data-assign]');if(a){const [g,i]=a.dataset.assign.split(':'),d=OCRD[+i];if(d){const m=VMAP[g];ocrPut($(m[1]),d.nif);if(d.name)ocrPut($(m[0]),d.name);a.closest('li').remove();}return;}
+ if(e.target.id==='ocrundo')ocrRevert();});
 document.addEventListener('input',e=>{if(e.target&&e.target.classList)e.target.classList.remove('ocr');});
 
+/* ---------- Web de la empresa: aviso legal -> denominación social, CIF y domicilio ---------- */
+const RELAY='https://r.jina.ai/';
+function looksUrl(s){s=String(s).trim();return !/\s/.test(s)&&/^(https?:\/\/)?(www\.)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(s);}
+function normUrl(s){s=String(s).trim();if(!/^https?:\/\//i.test(s))s='https://'+s;try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:null;}catch(e){return null;}}
+/*LEGAL-START*/
+function mdText(md){return String(md).replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`#>|]+/g,' ').replace(/[ \t]+/g,' ');}
+function legalLinks(md,base){const out=[],seen=new Set();let host;try{host=new URL(base).hostname.replace(/^www\./,'');}catch(e){return out;}
+ for(const m of String(md).matchAll(/\[([^\]]{0,80})\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g)){const ref=m[1]+' '+m[2];
+  if(!/aviso|legal|privacidad|privacy|impressum|mentions|condiciones/i.test(ref))continue;
+  let u;try{u=new URL(m[2],base);}catch(e){continue;}
+  const hn=u.hostname.replace(/^www\./,'');if(!(hn===host||hn.endsWith('.'+host)))continue;
+  if(seen.has(u.href))continue;seen.add(u.href);
+  out.push({href:u.href,score:/aviso[\s-]*legal|impressum|mentions[\s-]*l[eé]gales/i.test(ref)?0:/privacidad|privacy/i.test(ref)?1:2});}
+ return out.sort((a,b)=>a.score-b.score).slice(0,3);}
+function parseLegal(raw){const t=mdText(raw),R=parseFicha(t),flat=t.replace(/\s+/g,' ');
+ const CON=/^(?:de|del|y|e|la|las|los|&)$/i;
+ if(!R.name&&R.nif){const i=flat.indexOf(R.nif);if(i>0){
+  const b=flat.slice(Math.max(0,i-130),i).replace(/(?:[\s,(:]+(?:con\s+)?)?(?:C\.?I\.?F\.?|N\.?I\.?F\.?)[\s:nº.]*$/i,'').replace(/[\s,;]+$/,'');
+  const toks=b.split(/\s+/),out=[];
+  for(let k=toks.length-1;k>=0;k--){const tk=toks[k];if(/^[A-ZÁÉÍÓÚÑ0-9&][^\s]*$/.test(tk)||(CON.test(tk)&&out.length))out.unshift(tk);else break;}
+  while(out.length&&CON.test(out[0]))out.shift();
+  const n=cleanName(out.join(' '));if(n&&looksCompany(n))R.name=n;}}
+ if(R.dir&&R.dir.length>100)delete R.dir;
+ if(!R.dir){const m=flat.match(/domicilio(?: social| fiscal)?\s*(?:en|:)\s*(.{5,140}?)(?=\.\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{3,}|;|\s+(?:Tel|Teléfono|Email|E-mail|Correo|NIF|CIF)\b|$)/i)||flat.match(/(?:direcci[oó]n|sede)(?: social)?\s*:\s*(.{5,140}?)(?=\.\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{3,}|;|\s+(?:Tel|Teléfono|Email|E-mail|Correo|NIF|CIF)\b|$)/i);if(m)R.dir=m[1].trim().replace(/\.$/,'').slice(0,150);}
+ if(R.name&&!R.nif&&!looksCompany(R.name))delete R.name;
+ return R;}
+/*LEGAL-END*/
+async function relay(u){const r=await fetch(RELAY+u,{headers:{Accept:'text/plain'}});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text();}
+async function webLookup(raw){
+ const url=normUrl(raw);if(!url)return {err:'La dirección web no parece válida.'};
+ let home;try{home=await relay(url);}catch(e){return {err:'No se pudo leer la web ('+e.message+').'};}
+ let R=parseLegal(home);R.src=url;
+ if(!R.nif){for(const l of legalLinks(home,url)){let t;try{t=await relay(l.href);}catch(e){continue;}
+  const x=parseLegal(t);if(x.nif){R=x;R.src=l.href;break;}for(const k of ['name','dir'])if(!R[k]&&x[k])R[k]=x[k];}}
+ return {R,url};}
+async function webEntity(g){
+ const m=VMAP[g],res=await webLookup($(m[0]).value.trim());
+ if(res.err)return ER(esc(res.err)+' Compruébalo a mano en el aviso legal de la web de la empresa.');
+ const R=res.R,got=[];
+ if(R.name&&(R.nif||looksCompany(R.name))&&propose(m[0],R.name,'web de la empresa',true))got.push('denominación social');
+ if(propose(m[1],R.nif,'web de la empresa'))got.push('CIF');
+ if(m[2]&&propose(m[2],R.dir,'web de la empresa'))got.push('domicilio');
+ return got.length?P('Leído en '+esc(R.src)+'. Propuesto en azul: '+got.join(', ')+'. Si no te cuadra, descarta la denominación y se restaura la dirección web que escribiste.'):ER('No he encontrado CIF, denominación social ni domicilio en el aviso legal de esa web.');}
+async function webPlace(g){
+ const m=AMAP[g],res=await webLookup($(m.nom).value.trim());
+ if(res.err)return ER(esc(res.err));
+ const R=res.R,got=[];
+ if(R.name&&(R.nif||looksCompany(R.name))&&propose(m.nom,R.name,'web de la empresa',true))got.push('nombre');
+ const pl=R.dir?place([R.dir]):null;
+ if(R.dir){const dd=pl&&pl.loc?R.dir.replace(pl.loc,'').replace(/[,\s]+$/,''):R.dir;if(propose(m.dir,dd,'web de la empresa'))got.push('dirección');if(pl&&propose(m.loc,pl.loc,'web de la empresa'))got.push('C.P. y población');}
+ return got.length?P('Leído en '+esc(R.src)+'. Propuesto en azul: '+got.join(', ')+'.'):ER('No he encontrado datos en el aviso legal de esa web.');}
 /* ---------- Búsqueda de datos faltantes (catálogo, VIES, GLEIF y OpenStreetMap) ---------- */
 const LK={vies:'https://ec.europa.eu/taxation_customs/vies/rest-service/check-vat-number',nom:'https://nominatim.openstreetmap.org/search',gleif:'https://api.gleif.org/api/v1/lei-records',viesWeb:'https://ec.europa.eu/taxation_customs/vies/#/vat-validation'};
 const EU=['AT','BE','BG','CY','CZ','DE','DK','EE','EL','FI','FR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK','XI'];
@@ -767,19 +970,36 @@ function gleifCand(rec){const e=(rec&&rec.attributes&&rec.attributes.entity)||{}
 const VMAP={c:['c_nom','c_nif','c_dir','cargador'],t:['t_nom','t_nif',null,'transportista'],r:['r_nom','r_nif',null,'destinatario']};
 const AMAP={o:{nom:'o_nom',dir:'o_dir',loc:'o_loc'},d:{nom:'d_nom',dir:'d_dir',loc:'d_loc'}};
 const LBLG={c:'Cargador',t:'Transportista',r:'Destinatario',o:'Origen',d:'Destino'};
+const DIRS=[
+ ['eInforma','https://www.einforma.com/cif-empresas','buscar por nombre de la sociedad para obtener su CIF/NIF'],
+ ['Empresite (INFORMA D&B)','https://empresite.eleconomista.es/','directorio gratuito; fichas con CIF y domicilio a partir del BORME, cuentas depositadas y otras fuentes'],
+ ['Iberinform · buscador de CIF','https://www.iberinform.es/buscador-cif-empresas','NIF, capital social y datos comerciales básicos de sociedades del Registro Mercantil'],
+ ['Iberinform · directorio por provincias','https://www.iberinform.es/informacion-de-empresas','directorio geográfico y sectorial con CIF, teléfono y dirección'],
+ ['Axesor · buscador','https://www.axesor.es/buscador-empresas.aspx','buscar por nombre, dirección o teléfono para localizar el NIF'],
+ ['Axesor · informes de empresa','https://www.axesor.es/Informes-Empresas/','informes de empresa (puede pedirte verificar que eres una persona)'],
+ ['DatosCif','https://www.datoscif.es/','informes de empresas y directivos españoles'],
+ ['OpenMercantil','https://openmercantil.es/','CIF y anuncios oficiales a partir del BORME, el BOE y otros registros públicos'],
+ ['Registro de Empresas Acreditadas (REA)','https://expinterweb.mites.gob.es/rea/pub/consultains.htm','solo para empresas de construcción o subcontratación (Ministerio de Trabajo)']];
+function dirsHtml(g){const m=VMAP[g];
+ return '<details class="dirs"><summary data-tip="dirs">Consultar en directorios de empresas (manual)</summary>'+
+  '<p><button type="button" class="s q" data-copy="'+m[0]+'">Copiar nombre</button><button type="button" class="s q" data-copy="'+m[1]+'">Copiar NIF/CIF</button></p>'+
+  '<p><label for="pst_'+g+'">Pega aquí el texto de la ficha de la empresa (copiado de uno de estos directorios)</label><textarea id="pst_'+g+'" rows="3" maxlength="3000"></textarea><button type="button" class="s q" data-paste="'+g+'">Extraer datos de lo pegado</button></p>'+
+  '<ul>'+DIRS.map(([n,u,t])=>'<li><a href="'+u+'" target="_blank" rel="noopener noreferrer">'+esc(n)+'</a> — '+esc(t)+'</li>').join('')+
+  '<li>Aviso legal de la web de la propia empresa: si tiene página con actividad económica, suele incluir su denominación social y su NIF en el aviso legal o en el pie de página.</li></ul></details>';}
 const LKROWS={gc:['c'],gt:['t'],go:['o'],gd:['d'],gp:['r']};
-Object.entries(LKROWS).forEach(([cid,gs])=>$(cid).insertAdjacentHTML('afterend','<div class="lkrow"><button type="button" class="s q" data-fill="'+gs.join(',')+'">Buscar datos que faltan</button><div class="lkst" role="status" aria-live="polite"></div></div>'));
+Object.entries(LKROWS).forEach(([cid,gs])=>$(cid).insertAdjacentHTML('afterend','<div class="lkrow"><button type="button" class="s q" data-fill="'+gs.join(',')+'" data-tip="busca">Buscar datos que faltan</button><div class="lkst" role="status" aria-live="polite"></div>'+(VMAP[gs[0]]?dirsHtml(gs[0]):'')+'</div>'));
 let LKC={},LKN=0,nomT=0;
 const P=s=>'<p>'+s+'</p>',ER=s=>'<p class="er">'+s+'</p>',OK=s=>'<p class="ok">'+s+'</p>';
 function addCands(type,g,list){const k='k'+(++LKN);LKC[k]={type,g,list};return k;}
 function candBtns(k,list){return list.map((c,i)=>'<button type="button" class="s q" data-cand="'+k+':'+i+'">'+esc(c.label)+'</button>').join(' ');}
-function propose(id,v,src){v=String(v==null?'':v).trim();const el=$(id);if(!el||!v||el.value.trim())return false;
+function propose(id,v,src,force){v=String(v==null?'':v).trim();const el=$(id);if(!el||!v)return false;
+ if(el.value.trim()){if(!force)return false;el.dataset.prev=el.value;}
  el.value=v;el.classList.add('prop');el.classList.remove('ocr');
  let box=el.parentNode.querySelector('.pact[data-for="'+id+'"]');if(box)box.remove();
  box=document.createElement('div');box.className='pact';box.dataset.for=id;
  box.innerHTML='<span>Propuesto · '+esc(src)+'</span><button type="button" class="s" data-pa="ok" aria-label="Confirmar dato propuesto">Confirmar</button><button type="button" class="x" data-pa="no" aria-label="Descartar dato propuesto">Descartar</button>';
  el.insertAdjacentElement('afterend',box);return true;}
-function clearProp(el,discard){el.classList.remove('prop');const b=el.parentNode.querySelector('.pact[data-for="'+el.id+'"]');if(b)b.remove();if(discard)el.value='';}
+function clearProp(el,discard){el.classList.remove('prop');const b=el.parentNode.querySelector('.pact[data-for="'+el.id+'"]');if(b)b.remove();if(discard)el.value=el.dataset.prev||'';delete el.dataset.prev;}
 const viesFail=()=>ER('No se pudo consultar VIES desde el navegador (el servicio puede no admitir consultas desde esta página). Compruébalo a mano: <a href="'+LK.viesWeb+'" target="_blank" rel="noopener">abrir VIES</a>.');
 
 /* 1) Catálogo propio: en ambos sentidos (NIF → nombre y domicilio; nombre → NIF y domicilio) */
@@ -819,11 +1039,13 @@ async function gleifEntity(g){
  if(!r.ok)return ER('GLEIF respondió con el error HTTP '+r.status+'.');
  let j;try{j=await r.json();}catch(e){return ER('Respuesta de GLEIF no válida.');}
  const list=(j&&Array.isArray(j.data)?j.data:[]).map(gleifCand).filter(c=>c.name);
- if(!list.length)return P('No he encontrado esa empresa en GLEIF, que solo recoge empresas con código LEI (normalmente grandes). Para el resto no hay una fuente pública gratuita que convierta un nombre en CIF: escríbelo una vez y quedará en tu catálogo para la próxima.');
+ if(!list.length)return P('No he encontrado esa empresa en GLEIF, que solo recoge empresas con código LEI (normalmente grandes). Para el resto no hay una fuente pública gratuita que convierta un nombre en CIF: escríbelo una vez y quedará en tu catálogo para la próxima. También puedes consultarla a mano en los directorios gratuitos («Consultar en directorios de empresas», debajo de este botón).');
  const k=addCands('gleif',g,list);
  return P('Empresas encontradas. Elige una para proponer su CIF y domicilio (quedará en azul hasta que lo confirmes):')+candBtns(k,list)+P('<small>Fuente: GLEIF (Global Legal Entity Identifier Foundation).</small>');}
 async function entityFill(g){
- const m=VMAP[g];let out='';const got=catEntity(g);
+ const m=VMAP[g];let out='';
+ if(looksUrl($(m[0]).value.trim()))return await webEntity(g);
+ const got=catEntity(g);
  if(got.length)out+=P('Del catálogo, propuesto en azul: '+got.join(', ')+'.');
  const miss=!$(m[0]).value.trim()||!$(m[1]).value.trim()||(m[2]&&!$(m[2]).value.trim());
  if(!miss)return out+(got.length?'':P('No faltan datos del '+m[3]+'.'));
@@ -834,6 +1056,7 @@ async function entityFill(g){
 /* 4) Lugares: catálogo y OpenStreetMap (dirección ↔ C.P. y población) */
 async function placeFill(g){
  const m=AMAP[g],nom=$(m.nom).value.trim();let out='';
+ if(looksUrl(nom))return await webPlace(g);
  if(nom){const pr=look(g,nom),got=[];if(pr){if(propose(m.dir,pr[m.dir],'catálogo'))got.push('dirección');if(propose(m.loc,pr[m.loc],'catálogo'))got.push('C.P. y población');}
   if(got.length)out+=P('Del catálogo, propuesto en azul: '+got.join(' y ')+'.');}
  const dir=$(m.dir).value.trim(),loc=$(m.loc).value.trim();
@@ -851,6 +1074,23 @@ async function placeFill(g){
  if(!cands.length)return out+P('No he encontrado propuestas para «'+esc(q)+'». Prueba con más datos (calle y población).');
  const k=addCands('osm',g,cands);
  return out+P('Propuestas de dirección (elige una; quedará en azul hasta que la confirmes):')+candBtns(k,cands)+P('<small>Datos © colaboradores de OpenStreetMap.</small>');}
+/*FICHA-START*/
+function parseFicha(text){
+ const L=String(text).replace(/：/g,': ').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
+ const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J])\b/;
+ for(const ln of L){const m=ln.match(NIFRE);if(m&&cifOk(m[1])){R.nif=nrm(m[1]);break;}}
+ for(const ln of L){const x=ln.match(/^(?:denominaci[oó]n(?: social)?|raz[oó]n social|nombre(?: comercial)?|empresa|titular(?: del sitio web| de la web)?|propietario|prestador|responsable|raison sociale|firma)\s*[:\-]\s*(.{3,})$/i);if(x){const n=cleanName(x[1]);if(n){R.name=n;break;}}}
+ if(!R.name){const c=L.find(l=>looksCompany(l)&&l.length<=90&&!/\b\d{5}\b/.test(l));if(c){const n=cleanName(c);if(n)R.name=n;}}
+ const withCp=(d,i)=>(!/\b\d{5}\b/.test(d)&&L[i+1]&&/\b\d{5}\b/.test(L[i+1]))?d+', '+L[i+1]:d;
+ for(let i=0;i<L.length;i++){const x=L[i].match(/^(?:domicilio(?: social| fiscal)?|direcci[oó]n(?: postal)?)\s*[:\-]\s*(.{3,})$/i);if(x){R.dir=withCp(x[1].trim(),i).slice(0,150);break;}}
+ if(!R.dir){const i=L.findIndex(l=>ADDR.test(l));if(i>=0)R.dir=withCp(L[i],i).slice(0,150);}
+ return R;}
+/*FICHA-END*/
+function pasteFicha(g,st){const m=VMAP[g],ta=$('pst_'+g),R=parseFicha(ta?ta.value:'');
+ if(!ta||!ta.value.trim())return st.innerHTML=ER('Pega primero el texto de la ficha.');
+ const got=[];if(propose(m[1],R.nif,'ficha pegada'))got.push('CIF');if(propose(m[0],R.name,'ficha pegada'))got.push('nombre');if(m[2]&&propose(m[2],R.dir,'ficha pegada'))got.push('domicilio');
+ st.innerHTML=got.length?P('Propuesto en azul a partir del texto pegado: '+got.join(', ')+'. Compruébalo con la ficha y confírmalo o descártalo en cada campo. Todo se ha procesado en tu navegador.'):ER('No he encontrado datos nuevos en el texto (necesito un CIF válido, la denominación o el domicilio) o los campos ya estaban rellenos.');
+ ta.value='';}
 async function fillMissing(gs,st){let out='';
  for(const g of gs){st.innerHTML=out+P('Buscando datos de '+LBLG[g].toLowerCase()+'…');
   let part;try{part=VMAP[g]?await entityFill(g):await placeFill(g);}catch(e){part=ER(esc(e.message));}
@@ -865,6 +1105,13 @@ document.addEventListener('click',e=>{
  const f=e.target.closest&&e.target.closest('[data-fill]');
  if(f){const st=f.closest('.lkrow').querySelector('.lkst');f.disabled=true;
   fillMissing(f.dataset.fill.split(','),st).catch(err=>{st.innerHTML=ER(esc(err.message));}).finally(()=>{f.disabled=false;});return;}
+ const ps=e.target.closest&&e.target.closest('[data-paste]');
+ if(ps){pasteFicha(ps.dataset.paste,ps.closest('.lkrow').querySelector('.lkst'));return;}
+ const cp=e.target.closest&&e.target.closest('[data-copy]');
+ if(cp){const el=$(cp.dataset.copy),v=el&&el.value.trim(),t0=cp.textContent;
+  if(!v){cp.textContent='Está vacío';setTimeout(()=>{cp.textContent=t0;},1500);return;}
+  const done=()=>{cp.textContent='Copiado ✓';setTimeout(()=>{cp.textContent=t0;},1500);};
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v).then(done):Promise.reject()).catch(()=>{el.focus();el.select();cp.textContent='Copia con Ctrl+C';setTimeout(()=>{cp.textContent=t0;},2500);});return;}
  const c=e.target.closest&&e.target.closest('[data-cand]');if(c){applyCand(c);return;}
  const a=e.target.closest&&e.target.closest('[data-pa]');
  if(a){const box=a.closest('.pact'),el=box&&$(box.dataset.for);if(el)clearProp(el,a.dataset.pa==='no');}});
