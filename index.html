@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -223,11 +223,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip(true);});
 $('tip').addEventListener('mouseenter',()=>clearTimeout(tipT));$('tip').addEventListener('mouseleave',()=>hideTip());
 
 /* ---------- Librerías (SRI opcional) ---------- */
-const LIBS=[['jspdf','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],['pdflib','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'],['qr','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js']];
-const SRI={jspdf:'sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==',pdflib:'sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ==',qr:'sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw=='};
+/* Librerías servidas desde este mismo repositorio (sin CDN): jsPDF 2.5.1, pdf-lib 1.17.1, qrcode-generator 1.4.4. Licencias en LICENCIAS-librerias.txt */
+const LIBS=[['jspdf','jspdf.umd.min.js'],['pdflib','pdf-lib.min.js'],['qr','qrcode.min.js']];
+const SRI={};
 const libsReady=Promise.all(LIBS.map(([k,u])=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.crossOrigin='anonymous';if(SRI[k])s.integrity=SRI[k];
  s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar la librería '+k+' (sin conexión, bloqueo o hash SRI incorrecto).'));document.head.appendChild(s);}))).catch(e=>e);
-if(Object.values(SRI).some(v=>!v)){const b=$('sri');b.hidden=false;b.textContent='Aviso de seguridad: las librerías se cargan sin verificación de integridad (SRI). Rellena el objeto SRI del código con los hashes de cdnjs.';}
+if(LIBS.some(([k,u])=>/^https?:/i.test(u)&&!SRI[k])){const b=$('sri');b.hidden=false;b.textContent='Aviso de seguridad: las librerías se cargan sin verificación de integridad (SRI). Rellena el objeto SRI del código con los hashes de cdnjs.';}
 
 /* ---------- Formulario ---------- */
 const FORM={
@@ -1155,7 +1156,8 @@ async function run(upload){
   if(!upload){const bytes=await buildPdf(ymd+'-PRV','',lines,now,true);
    window.open(URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),'_blank');log('Vista previa generada (sin número, sin QR; no es válida).');
    if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' '),'er');return;}
-  if(!c.owner||!c.repo||!c.token)vErr('g_token','Indica usuario, repositorio y token de GitHub (apartado Repositorios).');
+  if(!c.owner||!c.repo)vErr('g_owner','Falta el usuario o el repositorio de GitHub (apartado Repositorios).');
+  if(!c.token)vErr('g_token','Falta el token de GitHub. Pégalo en Ajustes → Repositorios; si no marcas «Recordar el token…», tendrás que volver a pegarlo cada vez que recargues la página.');
   if(!/^https:\/\//i.test(c.srv))vErr('g_pdfsrv','La dirección del servicio de PDFs debe empezar por https://');
   if(!c.pdfkey)vErr('g_pdfkey','Falta la clave del servicio de PDFs (apartado Repositorios).');
   const info=await repoInfo(c);
