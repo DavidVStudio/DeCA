@@ -74,7 +74,7 @@
 <header class="top"><div class="wrap">
  <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8EE53F"/><path d="M12 9h11l6 6v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#0A1F44"/><path d="M15.5 22l3.2 3.2 6.3-7.4" fill="none" stroke="#8EE53F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
  <div><h1>Documento de transporte</h1><p>Generador de DeCA · ADR · QR verificable</p></div>
- <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a Cloudflare y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
+ <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a repositorio y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
 </div></header>
 <main>
 <div id="sri" class="note" role="status" hidden></div>
@@ -243,7 +243,7 @@ Object.entries(FORM).forEach(([g,fs])=>{$(g).innerHTML=fs.map(([id,lab,req,ex])=
  return '<div><label for="'+id+'">'+lab+'</label><input id="'+id+'" maxlength="150" '+(req?'required aria-required="true" ':'')+(ex.includes('autocomplete')?'':'autocomplete="off" ')+ex+'></div>';}).join('');});
 
 /* ---------- Ajustes protegidos ---------- */
-const ADMIN_HASH='7a86187ccf5fb6831dd763b619b1f3c9faa9d89560113382fac82f361d9e38c4';
+const ADMIN_HASH='37984f381664576d0106a509781b55756a2f0cb1c07c19ecf1fec48b184e1a1c';
 const TXT=new TextEncoder();
 async function sha(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',TXT.encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function setLock(on){document.querySelectorAll('.lock').forEach(c=>c.disabled=on);
