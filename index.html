@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -74,7 +74,7 @@
 <header class="top"><div class="wrap">
  <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8EE53F"/><path d="M12 9h11l6 6v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#0A1F44"/><path d="M15.5 22l3.2 3.2 6.3-7.4" fill="none" stroke="#8EE53F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
  <div><h1>Documento de transporte</h1><p>Generador de DeCA · ADR · QR verificable</p></div>
- <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a GitHub y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
+ <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a Cloudflare y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
 </div></header>
 <main>
 <div id="sri" class="note" role="status" hidden></div>
@@ -138,11 +138,16 @@
 <details><summary>Configuración de GitHub</summary>
  <div class="g">
   <div><label for="g_owner">Usuario</label><input id="g_owner" value="DavidVStudio" autocomplete="off"></div>
-  <div><label for="g_repo">Repositorio público (PDFs y aplicación)</label><input id="g_repo" value="DeCA" autocomplete="off"></div>
+  <div><label for="g_repo">Repositorio público (aplicación y numeración)</label><input id="g_repo" value="DeCA" autocomplete="off"></div>
   <div><label for="g_branch">Rama</label><input id="g_branch" value="main" autocomplete="off"></div>
-  <div><label for="g_dir">Carpeta de PDFs</label><input id="g_dir" value="pdf" autocomplete="off"></div>
+  <div hidden><label for="g_dir">Carpeta de PDFs (ya no se usa)</label><input id="g_dir" value="pdf" autocomplete="off"></div>
  </div>
- <label for="g_base">URL base pública (GitHub Pages)</label><input id="g_base" value="https://davidvstudio.github.io/DeCA/pdf/" autocomplete="off">
+ <label for="g_base" hidden>URL base pública (GitHub Pages, ya no se usa)</label><input id="g_base" value="https://davidvstudio.github.io/DeCA/pdf/" autocomplete="off" hidden>
+ <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
+ <label for="g_pdfkey" data-tip="pdfkey">Clave de subida de PDFs</label>
+ <input id="g_pdfkey" type="password" autocomplete="off" placeholder="clave del vault de Instinct">
+ <label><input type="checkbox" id="g_pdfrem"> Recordar la clave solo durante esta sesión del navegador</label>
+ <label><input type="checkbox" id="g_pdfperm"> Recordar la clave de forma permanente en este equipo</label>
  <label for="g_token" data-tip="token">Token de acceso</label>
  <input id="g_token" type="password" autocomplete="off" placeholder="github_pat_…">
  <label><input type="checkbox" class="lock" id="g_rem"> Recordar el token solo durante esta sesión del navegador</label>
@@ -196,6 +201,8 @@ const TIPS={
  token:'Token «fine-grained» solo para los repositorios DeCA y DeCA-datos, con permisos Contents: Read and write y Pages: Read-only, y con caducidad.',
  pass:'Muy recomendada. Cifra el token en este equipo; se pedirá al abrir la aplicación y no se guarda.',
  rnd:'Hace la URL no adivinable.',
+ pdfsrv:'Dirección del servicio que guarda y sirve los PDFs (Cloudflare). No hace falta cambiarla.',
+ pdfkey:'Clave del servicio de PDFs. Se copia una vez del vault de Instinct. Sin ella no se puede subir el documento.',
  sync:'Se guarda en un repositorio <b>privado</b> aparte y se sincroniza al iniciar (empresas, mercancías, datos ADR…). La app se niega a usarlo si es público. <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).',
  syncp:'Solo se sincroniza si la denominación parece de empresa (S.L., S.A., etc.). No marcar si es una persona física.',
  lock:'Es un bloqueo contra cambios accidentales, no una medida de seguridad.',
@@ -353,11 +360,18 @@ async function unlock(){
 $('g_token').addEventListener('change',()=>{persistToken();startSync();});
 
 /* ---------- Configuración persistente (sin datos personales) ---------- */
-const SAVE=['g_owner','g_repo','g_branch','g_dir','g_base','g_drepo'];
+const SAVE=['g_owner','g_repo','g_branch','g_dir','g_base','g_drepo','g_pdfsrv'];
 SAVE.forEach(id=>{const v=store.get('deca_'+id);if(v)$(id).value=v;});
 if(store.get('deca_tokc')){$('unlock').hidden=false;$('g_perm').checked=true;}
 else if(store.get('deca_tok')){$('g_token').value=store.get('deca_tok');$('g_perm').checked=true;startSync();}
 else if(sess.get('deca_tok')){$('g_token').value=sess.get('deca_tok');$('g_rem').checked=true;startSync();}
+if(store.get('deca_pdfkey')){$('g_pdfkey').value=store.get('deca_pdfkey');$('g_pdfperm').checked=true;}
+else if(sess.get('deca_pdfkey')){$('g_pdfkey').value=sess.get('deca_pdfkey');$('g_pdfrem').checked=true;}
+function persistPdfKey(){const k=$('g_pdfkey').value.trim();
+ if(k&&$('g_pdfperm').checked){store.set('deca_pdfkey',k);sess.del('deca_pdfkey');}
+ else if(k&&$('g_pdfrem').checked){sess.set('deca_pdfkey',k);store.del('deca_pdfkey');}
+ else{store.del('deca_pdfkey');sess.del('deca_pdfkey');}}
+$('g_pdfkey').addEventListener('change',persistPdfKey);
 
 /* ---------- Líneas de mercancía ---------- */
 let lineN=0;
@@ -419,8 +433,15 @@ function cifOk(v){v=nrm(v);const m=v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-
 const nifOk=v=>dniNie(v)||cifOk(v);
 
 function cfg(){const c={owner:$('g_owner').value.trim(),repo:$('g_repo').value.trim(),branch:$('g_branch').value.trim()||'main',
- dir:$('g_dir').value.trim().replace(/^\/+|\/+$/g,''),base:$('g_base').value.trim(),token:$('g_token').value.trim()};
+ dir:$('g_dir').value.trim().replace(/^\/+|\/+$/g,''),base:$('g_base').value.trim(),token:$('g_token').value.trim(),
+ srv:$('g_pdfsrv').value.trim().replace(/\/+$/,''),pdfkey:$('g_pdfkey').value.trim()};
  if(!c.base.endsWith('/'))c.base+='/';return c;}
+function pdfId(){const b=crypto.getRandomValues(new Uint8Array(24));return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function subirPdf(c,bytes,id,name){
+ try{const r=await fetch(c.srv+'/upload?id='+id+'&filename='+encodeURIComponent(name),
+  {method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey,'Content-Type':'application/pdf'},body:bytes});
+  return r.status;}
+ catch(e){throw new Error('Sin conexión con el servicio de PDFs ('+e.message+').');}}
 async function gh(c,path,opt={},tries=1){
  for(let i=0;;i++){
   try{const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+path,{...opt,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});
@@ -454,8 +475,6 @@ async function check(){
   logH('Repositorio: <b>'+esc(j.full_name)+'</b> — '+(j.private?'<span class="er">PRIVADO</span>':'<span class="ok">público</span>')+' — rama por defecto: <b>'+esc(j.default_branch)+'</b>');
   if(j.private)log('Un repositorio privado no sirve GitHub Pages en cuentas gratuitas: las URL darán 404. Cámbialo a público (Settings → General → Danger Zone → Change visibility).','er');
   if(j.default_branch!==c.branch)log('La rama configurada ('+c.branch+') no es la rama por defecto ('+j.default_branch+'). Pages debe usar la misma rama donde se suben los PDFs.','er');
-  const exp='https://'+j.owner.login.toLowerCase()+'.github.io/'+j.name+'/'+c.dir+'/';
-  logH('URL base esperada: '+esc(exp)+(c.base===exp?' <span class="ok">(coincide)</span>':' <span class="er">(difiere de la configurada: '+esc(c.base)+')</span>'));
   const pr=await gh(c,'/pages',{},2);
   if(pr.ok){const p=await pr.json();
    logH('GitHub Pages: estado <b>'+esc(p.status||'—')+'</b>, tipo de despliegue <b>'+esc(p.build_type||'—')+'</b>, origen: rama <b>'+esc((p.source||{}).branch||'—')+'</b>, carpeta <b>'+esc((p.source||{}).path||'—')+'</b>');
@@ -463,19 +482,18 @@ async function check(){
    else if((p.source||{}).branch!==c.branch||(p.source||{}).path!=='/')log('Pages debe publicar la rama «'+c.branch+'» y la carpeta «/ (root)».','er');}
   else if(pr.status===404)log('GitHub Pages no está activado, o el token no tiene el permiso «Pages: Read-only». Actívalo en Settings → Pages.','er');
   else log('No se pudo consultar el estado de Pages (HTTP '+pr.status+').');
-  const n=new Date(),yy=String(n.getFullYear()),mm=pad(n.getMonth()+1);
-  const r=await gh(c,'/contents/'+c.dir+'/'+yy+'/'+mm+'?ref='+encodeURIComponent(c.branch),{},2);
-  if(r.status===404){log('Aún no hay PDFs este mes (la carpeta se creará con el primer DeCA).');return;}
-  const files=(await r.json()).filter(f=>/\.pdf$/i.test(f.name));
-  if(!files.length){log('La carpeta existe pero no tiene PDFs.');return;}
-  const u=c.base+yy+'/'+mm+'/'+files[files.length-1].name;
-  logH('Probando la URL pública del último PDF: <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a>');
-  try{const t=await fetch(u+'?v='+Date.now(),{cache:'no-store'});
-   if(t.ok&&(t.headers.get('content-type')||'').includes('pdf'))log('✔ Pages funciona: la URL descarga el PDF.','ok');
-   else{const body=t.ok?'':await t.text();
-    if(/There isn.t a GitHub Pages site here/i.test(body))log('GitHub Pages NO está activado (Settings → Pages → Deploy from a branch → rama '+j.default_branch+', carpeta / (root)).','er');
-    else log('La URL responde HTTP '+t.status+'. Las subcarpetas no son el problema; revisa el estado de Pages (arriba) y la pestaña Actions («pages build and deployment»). Si acabas de subir el archivo, espera 1-3 minutos.','er');}
-  }catch(e){log('No se pudo probar la URL desde el navegador ('+e.message+'). Ábrela en una ventana privada.');}
+  logH('Servicio de PDFs: <b>'+esc(c.srv||'(sin configurar)')+'</b>');
+  if(!c.pdfkey)log('Falta la clave del servicio de PDFs: no se podrá subir ningún documento.','er');
+  try{const h=await fetch(c.srv+'/health',{cache:'no-store'});
+   if(h.ok){const d=await h.json();log('✔ Servicio de PDFs en marcha (guarda los PDFs '+d.retentionDays+' días).','ok');}
+   else log('El servicio de PDFs responde HTTP '+h.status+'.','er');}
+  catch(e){log('No se pudo contactar con el servicio de PDFs ('+e.message+').','er');}
+  if(c.pdfkey){try{const t=await fetch(c.srv+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey},body:new Uint8Array([0])});
+   if(t.status===200){const d=await t.json();await fetch(c.srv+'/p/'+d.id,{method:'DELETE',headers:{'Authorization':'Bearer '+c.pdfkey}});
+    log('✔ La clave de subida es válida.','ok');}
+   else if(t.status===401)log('La clave de subida no es válida: vuelve a copiarla del vault de Instinct.','er');
+   else log('Prueba de subida: HTTP '+t.status+'.','er');}
+  catch(e){log('No se pudo probar la subida ('+e.message+').','er');}}
  }catch(e){log(e.message,'er');}
 }
 
@@ -641,8 +659,8 @@ function saveLocal(bytes,name){const a=document.createElement('a');a.href=URL.cr
 
 /* ---------- Verificación en segundo plano ---------- */
 async function verify(url,el){
- el.className='';el.textContent='Esperando a que GitHub Pages publique el archivo (1-4 min)…';
- for(let i=0;i<48;i++){await sleep(5000);
+ el.className='';el.textContent='Comprobando que el enlace del PDF ya responde…';
+ for(let i=0;i<12;i++){await sleep(2500);
   try{const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
    if(r.ok&&(r.headers.get('content-type')||'').includes('pdf')){el.className='ok';el.textContent='✔ Verificado: la URL descarga el PDF. Ya puede salir el servicio.';return;}}catch(e){}}
  el.className='er';el.textContent='No se ha podido verificar la URL. Usa «Comprobar configuración y GitHub Pages» para ver el motivo. ';
@@ -1131,7 +1149,6 @@ async function run(upload){
  try{
   const lr=await libsReady;if(lr instanceof Error)throw lr;
   const lines=readForm(upload),c=cfg();
-  if(!/^https:\/\//i.test(c.base))vErr('g_base','La URL base debe empezar por https://');
   SAVE.forEach(id=>store.set('deca_'+id,$(id).value));
   await persistToken();
   const now=new Date(),yy=String(now.getFullYear()),mm=pad(now.getMonth()+1),ym=yy+mm,ymd=ym+pad(now.getDate());
@@ -1139,6 +1156,8 @@ async function run(upload){
    window.open(URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),'_blank');log('Vista previa generada (sin número, sin QR; no es válida).');
    if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' '),'er');return;}
   if(!c.owner||!c.repo||!c.token)vErr('g_token','Indica usuario, repositorio y token de GitHub (apartado Repositorios).');
+  if(!/^https:\/\//i.test(c.srv))vErr('g_pdfsrv','La dirección del servicio de PDFs debe empezar por https://');
+  if(!c.pdfkey)vErr('g_pdfkey','Falta la clave del servicio de PDFs (apartado Repositorios).');
   const info=await repoInfo(c);
   if(info.private)throw new Error('El repositorio de PDFs es PRIVADO: GitHub Pages no puede publicarlos y el QR daría 404. Hazlo público (Settings → General → Danger Zone → Change visibility) y activa Pages.');
   await ensureNojekyll(c);
@@ -1147,14 +1166,17 @@ async function run(upload){
   for(let t=0;t<8&&!done;t++,seq++){
    const code=ymd+'-'+pad(seq,3);
    if(!(await reserve(c,ym,code))){log('El número '+code+' ya estaba reservado; pruebo el siguiente…');continue;}
-   const name=code+($('g_rnd').checked?'_'+rnd():'')+'.pdf',url=c.base+yy+'/'+mm+'/'+name;
+   const name=code+($('g_rnd').checked?'_'+rnd():'')+'.pdf';
+   const id=pdfId(),url=c.srv+'/p/'+id;
    const bytes=await buildPdf(code,url,lines,now,false);
    if(bytes.length>5*1024*1024)throw new Error('El PDF supera los 5 MB permitidos por la Resolución (apartado segundo.1). El número '+code+' ha quedado reservado sin documento.');
    log('Número '+code+' reservado. Subiendo '+name+'…');
-   const r=await gh(c,'/contents/'+c.dir.split('/').map(encodeURIComponent).join('/')+'/'+yy+'/'+mm+'/'+encodeURIComponent(name),
-    {method:'PUT',body:JSON.stringify({message:'DeCA '+code,content:b64(bytes),branch:c.branch})},3);
-   if(r.status===201||r.status===200)done={code,name,url,bytes};
-   else throw new Error((rateMsg(r)||'Error al subir el PDF (HTTP '+r.status+').')+' El número '+code+' ha quedado reservado sin documento: no lo reutilices para otro envío.');}
+   const st=await subirPdf(c,bytes,id,name);
+   if(st===200)done={code,name,url,bytes};
+   else if(st===409){log('Ese identificador ya estaba en uso; pruebo con otro…');continue;}
+   else if(st===401)throw new Error('La clave del servicio de PDFs no es válida (HTTP 401). Vuelve a copiarla del vault de Instinct en Ajustes → Repositorios. El número '+code+' ha quedado reservado sin documento.');
+   else if(st===413)throw new Error('El PDF supera el tamaño máximo que acepta el servicio de PDFs. El número '+code+' ha quedado reservado sin documento.');
+   else throw new Error('Error al subir el PDF al servicio de Cloudflare (HTTP '+st+'). El número '+code+' ha quedado reservado sin documento: no lo reutilices para otro envío.');}
   if(!done)throw new Error('No se pudo asignar un número libre.');
   saveLocal(done.bytes,done.name);
   if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' ')+'. Revisa el documento.','er');
