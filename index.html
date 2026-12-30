@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="20261230-1920">
+<meta name="app-version" content="20261230-1925">
 <meta name="theme-color" content="#0A1F44">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
@@ -33,6 +33,7 @@
  .g>div{display:flex;flex-direction:column;justify-content:flex-end}
  .l{display:grid;grid-template-columns:1fr 3fr 1fr 1.4fr 1fr auto;gap:10px;align-items:end;margin:6px 0}
  .lw{background:#f8fafd;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
+ .lw.drop{background:#eaf7c9;border-color:var(--kiwid);border-style:dashed}
  .adr{background:#fff4f2;border:1px solid #f0b3ab;border-left:4px solid #d9483b;border-radius:12px;padding:10px 12px;margin-top:8px}
  button{padding:10px 20px;border:0;border-radius:999px;background:var(--kiwi);color:var(--navy);font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0;box-shadow:0 1px 2px rgba(10,31,68,.18);transition:background .15s,transform .05s}
  button:hover{background:var(--kiwid)} button:active{transform:translateY(1px)}
@@ -88,8 +89,8 @@
  <fieldset><legend>Entrar</legend>
   <p class="note">El formulario se abre con un usuario y su contraseña. Si no tienes, pídeselo al administrador.</p>
   <div class="g">
-   <div><label for="l_user">Usuario</label><input id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-   <div><label for="l_pass">Contraseña</label><input id="l_pass" type="password" autocomplete="current-password"></div>
+   <div><label for="l_user">Usuario</label><input id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}"></div>
+   <div><label for="l_pass">Contraseña</label><input id="l_pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}"></div>
   </div>
   <label><input type="checkbox" id="l_rem" checked> Recordar la sesión en este equipo</label>
   <button onclick="doLogin()">Entrar</button>
@@ -898,7 +899,9 @@ function parseDocText(text,opts){
   if(found.c.dir&&!/\b\d{5}\b/.test(found.c.dir)){
    for(let k=0;k<Math.min(L.length,14);k++){if(L[k]!==found.c.dir&&/\b\d{5}\b/.test(L[k])&&L[k].length<70&&!looksAddrName(L[k].replace(/^\d{5}\s*/,''))===false){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}
     if(L[k]!==found.c.dir&&/^\d{5}\b/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}
-  if(!found.c.dir){for(let k=0;k<Math.min(L.length,12);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}}
+  if(!found.c.dir){for(let k=0;k<Math.min(L.length,12);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
+  if(found.c.dir&&!/\b\d{5}\b/.test(found.c.dir)){
+   for(let k=0;k<Math.min(L.length,14);k++){if(/^\d{5}\b/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}}
  ['c','t','r'].forEach(g=>{const f=found[g];if(!f||!f.name)return;
   if(!(ADDR.test(f.name)||/^(?:c\/|calle|avda|av\.|avenida|pol[ií]gono|pol\.|ctra|carretera|plaza|paseo|camino|nave)\b/i.test(f.name)))return;
   let fixed='';
@@ -1384,6 +1387,19 @@ async function run(upload){
  finally{$('bgo').disabled=false;}
 }
 
+/* Arrastrar una foto o un PDF sobre el recuadro del lector. */
+(function(){try{
+ const inp=document.getElementById('imgFile');if(!inp)return;
+ const w=document.querySelector('.lw');if(!w)return;
+ const stop=e=>{e.preventDefault();e.stopPropagation();};
+ w.addEventListener('dragover',e=>{stop(e);w.classList.add('drop');});
+ w.addEventListener('dragleave',e=>{stop(e);w.classList.remove('drop');});
+ w.addEventListener('drop',e=>{stop(e);w.classList.remove('drop');
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+  if(!/^image\//i.test(f.type||'')&&!/pdf/i.test(f.type||'')&&!/\.(png|jpe?g|webp|heic|pdf)$/i.test(f.name||'')){document.getElementById('ocrst').textContent='Ese archivo no es una foto ni un PDF.';return;}
+  try{const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;}catch(err){}
+  scanPick({files:[f],value:''});});
+}catch(e){}})();
 /* Propuesta de fecha y hora de inicio: el momento de emitir el documento. Es editable. */
 (function(){try{const el=document.getElementById('f_srv');if(!el||el.value)return;
  const d=new Date(),p=n=>String(n).padStart(2,'0');
