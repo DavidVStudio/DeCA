@@ -770,11 +770,29 @@ function parseDocText(text,opts){
   if(/^(?:presentaci[oó]n|unid(?:ades)?|precio|cantidad|importe|bultos|descripci[oó]n|referencia|c[oó]digo|total)$/i.test(s))return false;
   if(/^[A-Z]{1,3}\d*$/.test(s))return false;
   return true;};
- for(const ln of L){const x=ln.match(DESC);if(x){if(isLow(ln))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});else if(descOk(x[1]))R.desc=x[1].trim().slice(0,200);break;}}
- if(!R.desc){const hi=L.findIndex(ln=>new RegExp('(?:'+SRC.desc+')','i').test(ln));
-  if(hi>=0){for(let k=hi+1;k<Math.min(L.length,hi+10);k++){const ln=L[k];if(/\b\d{5,}\b/.test(ln))continue;
-   const wd=ln.replace(/[^A-Za-zÀ-ÿ ]/g,' ').trim().split(/\s+/).filter(x=>x.length>2);
-   if(wd.length>=2&&!/^(?:total|suma|observaciones|firma|sello|codigo|referencia)$/i.test(wd[0])){R.desc=ln.replace(/^[A-Z]{2,}[\/-]?\d{2,}\s+/,'').replace(/\s+\d[\d.,xX\s]*(?:kgs?|kilos?|kilogramos?|uds?\.?|unidades?|pcs|palets?|cajas?)?\s*$/i,'').trim().slice(0,200);break;}}}}
+ let descIdx=-1;
+ for(let i2=0;i2<L.length;i2++){const x=L[i2].match(DESC);if(!x)continue;
+  if(isLow(L[i2]))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});
+  if(descOk(x[1])){R.desc=x[1].trim().slice(0,200);descIdx=-2;}
+  else descIdx=i2;
+  break;}
+ if(!R.desc&&descIdx!==-2){
+  const hi=descIdx>=0?descIdx:L.findIndex(ln=>new RegExp('(?:'+SRC.desc+')','i').test(ln));
+  if(hi>=0){
+   const hdr=/^(?:presentaci[oó]n|unidades?|unid\.?|uds?\.?|cantidad|precio|c[oó]digo|referencia|importe|neto|total|descripci[oó]n|lote|n[ºo°]|art[ií]culo)$/i;
+   for(let k=hi+1;k<Math.min(L.length,hi+14);k++){const ln=L[k];
+    if(/\b\d{5,}\b/.test(ln))continue;
+    const wd=ln.replace(/[^A-Za-zÀ-ÿ ]/g,' ').trim().split(/\s+/).filter(x=>x.length>2);
+    if(wd.length<2)continue;
+    if(hdr.test(wd[0]))continue;
+    if(/^(?:total|suma|observaciones|firma|sello|codigo|referencia|base|iva|importe)$/i.test(wd[0]))continue;
+    let d=ln.replace(/^[A-Z]{2,}[\/-]?\d{2,}\s+/,'').replace(/\s+\d[\d.,xX\s]*(?:kgs?|kilos?|kilogramos?|uds?\.?|unidades?|pcs|palets?|cajas?)?\s*$/i,'').trim();
+    /* continuacion de la descripcion en la linea siguiente, sin numeros */
+    for(let k2=k+1;k2<Math.min(L.length,k+3);k2++){const nx=L[k2];
+     if(/\d/.test(nx))break;const w2=nx.trim().split(/\s+/).filter(x=>x.length>2);
+     if(w2.length>=2&&!hdr.test(w2[0])){d=(d+' '+nx.trim()).trim();break;}
+     break;}
+    R.desc=d.slice(0,200);break;}}}
  const REFRE=new RegExp('(?:'+SRC.ref+')(?![A-Za-zÀ-ÿ])','i');
  const tokOk=t=>/^[A-Z0-9][A-Z0-9\/\-.]{2,24}$/i.test(t)&&/\d/.test(t)&&!/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(t);
  const refFrom=s=>{s=s.replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|number|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'').replace(/\s+/g,' ').trim();
