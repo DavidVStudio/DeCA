@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="app-version" content="20261230-1746">
 <meta name="theme-color" content="#0A1F44">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
@@ -811,7 +812,7 @@ function place(a){if(!a||!a.length)return null;let name=a[0],dir='',loc='';const
  return name?{name:name.slice(0,150),dir:dir.slice(0,150),loc:loc.slice(0,150)}:null;}
 const tbOf=t=>{t=String(t).toLowerCase();return /pal|托盘/.test(t)?'Palé':/caja|box|carton|karton|colis|kiste|箱/.test(t)?'Caja':/saco|sack/.test(t)?'Saco':/bid|drum|f[uü]sser|f[uü]t|桶/.test(t)?'Bidón':/rollo|roll|rouleau|卷/.test(t)?'Rollo':'Otros';};
 function parseDocText(text,opts){
- opts=opts||{};const strict=!!opts.strict,low=opts.low||new Set(),doubts=[],isLow=ln=>low.has(ln);
+ opts=opts||{};const strict=!!opts.strict,low=(opts.low instanceof Set)?opts.low:new Set(Array.isArray(opts.low)?opts.low:(opts.low==null?[]:[String(opts.low)])),doubts=[],isLow=ln=>low.has(ln);
  let T0=String(text).replace(/：/g,': ').replace(/，/g,', ').replace(/（/g,'(').replace(/）/g,')');
  T0=T0.replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1');
  const L=T0.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
@@ -1318,6 +1319,18 @@ async function run(upload){
   log(e.message,'er');}
  finally{$('bgo').disabled=false;}
 }
+
+/* Si el navegador guardó una versión antigua de la página, se recarga sola una vez. */
+(function(){try{
+ var m=document.querySelector('meta[name="app-version"]'),v=m?m.content:'';
+ if(!v)return;
+ if(sessionStorage.getItem('deca-v')===v)return;
+ sessionStorage.setItem('deca-v',v);
+ fetch('/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+  var q=t.match(/<meta name="app-version" content="([^"]+)"/);
+  if(q&&q[1]&&q[1]!==v){location.replace('/?v='+Date.now());}
+ }).catch(function(){});
+}catch(e){}})();
 </script>
 </body>
 </html>
