@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="20261230-1752">
+<meta name="app-version" content="20261230-1905">
 <meta name="theme-color" content="#0A1F44">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
@@ -791,7 +791,7 @@ const ORI=new RegExp(SRC.ori,'i'),DST=new RegExp(SRC.dst,'i');
 const LBLALL=[SRC.ori,SRC.dst,SRC.ref,SRC.t,SRC.c,SRC.r,SRC.peso,SRC.fecha,SRC.desc,SRC.mat,SRC.dom,SRC.nif].join('|');
 const LABELRE=new RegExp('^[^A-Za-z0-9À-ÿ\\u3400-\\u9fff]*((?:'+LBLALL+')(?![A-Za-zÀ-ÿ])(?:\\s*(?:n[ºo°]\\.?|nr\\.?|num\\.?|no\\.?)(?![A-Za-zÀ-ÿ]))?)\\s*[:\\-–]?\\s*(.*)$','i');
 const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|shipper|consignor|consignee|carrier|name|company|exp[eé]diteur|destinataire|transporteur|chargeur|absender|empf[aä]nger|frachtf[uü]hrer|firma|发货人|托运人|发件人|收货人|收件人|承运人|承运商)\s*(?:\([^)]*\))?\s*[:\-]?\s*/i;
-function cleanName(s){let t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
+function cleanName(s){let t=String(s).replace(/^\s*(?:contacto|contact|atn\.?|att\.?|a la atenci[oó]n de|atenci[oó]n)\s*[:\-]?\s*/i,'').replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
  t=t.replace(TRAIL_LABEL,'').replace(/[\s.,;:\-]+$/,'').trim();
  return /[A-Za-zÀ-ÿ\u3400-\u9fff]{2}/.test(t)&&t.length>=2?t.slice(0,120):'';}
 const GENERIC_NAME=/^(?:agencia|agencias|agencia de transportes|transporte|transportes|transportista|cargador|cliente|proveedor|remitente|destinatario|empresa|nombre|raz[oó]n social|firma|sello|fecha|total|observaciones|domicilio|direcci[oó]n|contacto|pedido|albar[aá]n|albaran|factura|conductor)$/i;
@@ -804,6 +804,7 @@ function looksAddrName(v){const s=String(v||'').trim();if(!s)return true;
  return false;}
 function validName(v){let s=String(v||'').replace(TRAIL_LABEL,'').replace(/[\s.,;:\-]+$/,'').trim();
  if(s.length<2)return '';
+ if(/^(?:ES)?[A-Z]\d{7}[0-9A-J]$/i.test(s.replace(/[\s.-]/g,''))||/^(?:ES)?\d{8}[A-Z]$/i.test(s.replace(/[\s.-]/g,''))||/^\d{9}$/.test(s.replace(/[\s.-]/g,'')))return '';
  if(looksAddrName(s))return '';
  if(GENERIC_NAME.test(s))return '';
  if((s.match(/[A-Za-zÀ-ÿ\u3400-\u9fff]/g)||[]).length<2)return '';
@@ -838,7 +839,10 @@ function parseDocText(text,opts){
   const roleOf=idx=>{let best=null,bestPos=-1;
    for(const [r,re] of ROLE){const g=new RegExp(re.source,'gi');let mm2;while((mm2=g.exec(L[i]))){if(mm2.index<=idx&&mm2.index>bestPos){bestPos=mm2.index;best=r;}}}
    if(best)return best;
-   for(const j of [i-1,i-2]){if(j<0)continue;const hit=ROLE.find(([r,re])=>re.test(L[j]));if(hit)return hit[0];}
+   for(const j of [i-1]){if(j<0)continue;
+    const prev=L[j];
+    if(/\d/.test(prev)&&/^(?:[^:]{0,18}:\s*\d[\d\/.-]*\s*)$/.test(prev))continue;
+    const hit=ROLE.find(([r,re])=>re.test(prev));if(hit)return hit[0];}
    return null;};
   const looksAddr=x=>ADDR.test(x)||/^(?:c\/|calle|avda|av\.|avenida|pol[ií]gono|pol\.|ctra|carretera|plaza|paseo|camino|nave|paseo)\b/i.test(String(x).trim());
   const nameOf=idx=>{const cands=[];const pre=cleanName(ln.slice(0,idx));if(pre)cands.push(pre);
@@ -875,7 +879,25 @@ function parseDocText(text,opts){
  if(!found.c&&unas.length){const minI=Math.min(...['t','r'].map(k=>found[k]&&found[k].i!=null?found[k].i:99));
   const head=unas.filter(u=>u.i<minI).sort((a,b)=>a.i-b.i)[0];
   if(head){found.c=head;unas.splice(unas.indexOf(head),1);}}
- if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
+ const corpRE=/(?:^|[\s,.])(?:s\.?\s?l\.?\s?u?|s\.?\s?a\.?\s?u?|s\.?\s?l\.?\s?l|s\.?coop|sociedad(?:\s+limitada)?|gmbh|ltd|llc|inc)\.?(?=$|[\s,;])/i;
+ if(!found.c){
+  const head=L.slice(0,10).map((ln,i)=>({i,v:validName(ln)})).filter(o=>o.v&&corpRE.test(o.v)&&!looksAddrName(o.v));
+  if(head.length){
+   const h=head[0], near=unas.filter(u=>u.i<=h.i+3).sort((a,b)=>Math.abs(a.i-h.i)-Math.abs(b.i-h.i))[0];
+   found.c={nif:near?near.nif:'',name:h.v,i:near?near.i:h.i};
+   if(near)unas.splice(unas.indexOf(near),1);}}
+ if(found.c&&(!found.c.name||/^(?:ES)?[A-Z]?\d{7,9}[0-9A-J]?$/i.test(String(found.c.name).replace(/[\s.-]/g,'')))){
+  const corp=/(?:^|[\s,.])(?:s\.?\s?l\.?\s?u?|s\.?\s?a\.?\s?u?|s\.?\s?l\.?\s?l|s\.?coop|sociedad(?:\s+limitada)?|gmbh|ltd|llc|inc)\.?(?=$|[\s,;])/i;
+  const cand=L.slice(0,10).map(validName).filter(Boolean).filter(x=>corp.test(x)||/[A-Z]{2,}\s+[A-Z]{2,}/.test(x));
+  if(cand.length)found.c.name=cand[0];}
+ if(found.c&&found.c.name&&!corpRE.test(found.c.name)){
+  const h=L.slice(0,10).map((ln,i)=>({i,v:validName(ln)})).filter(o=>o.v&&corpRE.test(o.v)&&!looksAddrName(o.v));
+  if(h.length&&h[0].i<=(found.c.i==null?99:found.c.i))found.c.name=h[0].v;}
+ if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}
+  if(found.c.dir&&!/\b\d{5}\b/.test(found.c.dir)){
+   for(let k=0;k<Math.min(L.length,14);k++){if(L[k]!==found.c.dir&&/\b\d{5}\b/.test(L[k])&&L[k].length<70&&!looksAddrName(L[k].replace(/^\d{5}\s*/,''))===false){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}
+    if(L[k]!==found.c.dir&&/^\d{5}\b/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}
+  if(!found.c.dir){for(let k=0;k<Math.min(L.length,12);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}}
  ['c','t','r'].forEach(g=>{const f=found[g];if(!f||!f.name)return;
   if(!(ADDR.test(f.name)||/^(?:c\/|calle|avda|av\.|avenida|pol[ií]gono|pol\.|ctra|carretera|plaza|paseo|camino|nave)\b/i.test(f.name)))return;
   let fixed='';
@@ -919,7 +941,11 @@ function parseDocText(text,opts){
    if(wd.length>=2&&!/^(?:total|suma|observaciones|firma|sello|codigo|referencia)$/i.test(wd[0])){R.desc=ln.replace(/^[A-Z]{2,}[\/-]?\d{2,}\s+/,'').replace(/\s+\d[\d.,xX\s]*(?:kgs?|kilos?|kilogramos?|uds?\.?|unidades?|pcs|palets?|cajas?)?\s*$/i,'').trim().slice(0,200);break;}}}}
  const REFRE=new RegExp('(?:'+SRC.ref+')(?![A-Za-zÀ-ÿ])','i');
  const tokOk=t=>/^[A-Z0-9][A-Z0-9\/\-.]{2,24}$/i.test(t)&&/\d/.test(t)&&!/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(t);
- const refFrom=s=>{s=s.replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|number|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'');
+ const refFrom=s=>{s=s.replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|number|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'').replace(/\s+/g,' ').trim();
+  let y=s.match(/^((?:19|20)\d{2})\s*[\/\-.]\s*([A-Z]{1,3}\s?\d{2,8})\b/i);
+  if(y)return y[1]+'/'+y[2].replace(/\s+/g,' ').toUpperCase();
+  y=s.match(/^([A-Z]{1,3}\s?\d{2,8})\s*[\/\-.]\s*((?:19|20)\d{2})\b/i);
+  if(y)return y[1].replace(/\s+/g,' ').toUpperCase()+'/'+y[2];
   let k=0;for(const t of s.split(/\s+/)){if(++k>6)break;const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;}return '';};
  for(let i=0;i<L.length;i++){const mm=L[i].match(REFRE);if(!mm)continue;let v=refFrom(L[i].slice(mm.index+mm[0].length));
   if(!v&&i+1<L.length&&!LABELRE.test(L[i+1]))v=refFrom(L[i+1]);
@@ -1023,6 +1049,12 @@ function applyOcr(text,low,info){
   setF(nom,f.name);if(g==='c'&&f.dir)setF('c_dir',f.dir);});
  setF('t_mat',R.mat);setF('t_rem',R.rem);setF('ref_alb',R.ref);
  if(R.o){setF('o_nom',R.o.name);setF('o_dir',R.o.dir);setF('o_loc',R.o.loc);}
+ if(w&&!$('o_nom').value.trim()&&$('c_nom').value.trim()){
+  const cn=$('c_nom').value.trim(),cd=($('c_dir')||{}).value||'';
+  if(put($('o_nom'),cn))filled.push('Lugar / empresa de origen (propuesto del cargador)');
+  if(cd){const mm=cd.match(/\b(\d{5})\b\s*[-–,]?\s*([^,()]{2,40})/);
+   if(!$('o_dir').value.trim())put($('o_dir'),cd.replace(/\b\d{5}\b\s*[-–,]?\s*[^,()]{0,40}$/,'').replace(/[,\s]+$/,'').trim());
+   if(mm&&!$('o_loc').value.trim())put($('o_loc'),(mm[1]+' '+(mm[2]||'').trim()).trim());}}
  if(R.d){setF('d_nom',R.d.name);setF('d_dir',R.d.dir);setF('d_loc',R.d.loc);}
  if(w){
   if(!q('.ln').value.trim()&&!q('.lp').value){
