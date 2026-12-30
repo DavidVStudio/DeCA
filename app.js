@@ -715,7 +715,7 @@ function parseDocText(text,opts){
     if(L[k]!==found.c.dir&&/^\d{5}\b/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}
   if(!found.c.dir){for(let k=0;k<Math.min(L.length,12);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
   if(found.c.dir&&!/\b\d{5}\b/.test(found.c.dir)){
-   for(let k=0;k<Math.min(L.length,14);k++){if(/^\d{5}\b/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}}
+   for(let k=0;k<Math.min(L.length,14);k++){if(/^\d{5}\s+[A-Za-zÀ-ÿ]/.test(L[k])&&L[k].length<70){found.c.dir=(found.c.dir+', '+L[k]).trim();break;}}}}
  ['c','t','r'].forEach(g=>{const f=found[g];if(!f||!f.name)return;
   if(!(ADDR.test(f.name)||/^(?:c\/|calle|avda|av\.|avenida|pol[ií]gono|pol\.|ctra|carretera|plaza|paseo|camino|nave)\b/i.test(f.name)))return;
   let fixed='';
@@ -767,6 +767,11 @@ function parseDocText(text,opts){
   let k=0;for(const t of s.split(/\s+/)){if(++k>6)break;const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;}return '';};
  for(let i=0;i<L.length;i++){const mm=L[i].match(REFRE);if(!mm)continue;let v=refFrom(L[i].slice(mm.index+mm[0].length));
   if(!v&&i+1<L.length&&!LABELRE.test(L[i+1]))v=refFrom(L[i+1]);
+  if(i+1<L.length){const rest=L[i].slice(mm.index+mm[0].length).trim();
+   const two=rest.match(/^((?:19|20)\d{2})\s*[\/\-.]\s*([A-Z]{1,3})\s*$/i);
+   const nx=(L[i+1].match(/^[A-Z]?\d{3,8}\b/)||[])[0];
+   if(two&&nx)v=two[1]+'/'+two[2].toUpperCase()+' '+nx;
+   else if(/^(?:19|20)\d{2}\/[A-Z]{1,3}$/.test(v)&&nx)v=v+' '+nx;}
   if(v){if(isLow(L[i]))doubts.push({t:'ref',v,why:'lectura poco nítida'});else R.ref=v;break;}}
  for(const ln of L){const x=ln.match(/\bUN\s?(\d{4})\b(.*)$/i);if(x){R.un='UN'+x[1];const rest=x[2].replace(/^[\s,:;.\-–]+/,''),parts=rest.split(/\s*,\s*/);
   const ge=rest.match(/\b(?:GE|PG|packing group|verpackungsgruppe|groupe d'emballage)\s*[:.]?\s*(III|II|I)\b/i),tn=rest.match(/\(([B-E](?:\/[D-E])?)\)/),cl=rest.match(/(?:\b(?:clase|class|classe|klasse)|类别)\s*[:.]?\s*([1-9](?:\.\d)?)/i);
