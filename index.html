@@ -755,7 +755,7 @@ const SRC={
  dst:'lugar de entrega|punto de entrega|destino|descarga|place of delivery|delivery place|delivery address|place of unloading|unloading place|lieu de livraison|lieu de d[eé]chargement|lieferort|entladestelle|abladestelle|交货地|卸货地|目的地',
  fecha:'fecha(?: de (?:carga|entrega|emisi[oó]n|salida|servicio))?|date de chargement|date|datum|装货日期|日期',
  peso:'peso(?: bruto| neto)?|gross weight|weight|poids(?: brut)?|(?:brutto)?gewicht|毛重|重量',
- desc:'descripci[oó]n(?: de la mercanc[ií]a)?|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto|description(?: of goods)?|nature of (?:the )?goods|goods|d[eé]signation(?: de la marchandise)?|marchandise|nature de la marchandise|warenbezeichnung|bezeichnung(?: des gutes)?|art der ware|货物名称|货物描述|品名',
+ desc:'descripci[oó]n(?: de la mercanc[ií]a)?|concepto|mercanc[ií]a|naturaleza(?: de la mercanc[ií]a)?|designaci[oó]n|art[ií]culo|producto|description(?: of goods)?|nature of (?:the )?goods|goods|d[eé]signation(?: de la marchandise)?|marchandise|nature de la marchandise|warenbezeichnung|bezeichnung(?: des gutes)?|art der ware|货物名称|货物描述|品名',
  mat:'matr[ií]cula|kennzeichen|immatriculation|plaque|plate|registration(?: no\\.?)?|车牌号?|vehicle',
  dom:'domicilio(?: social| fiscal)?|direcci[oó]n(?: postal)?|address|adresse|anschrift|地址',
  nif:'n\\.?i\\.?f\\.?|c\\.?i\\.?f\\.?|vat(?: no\\.?)?|tva|ust-?idnr\\.?|税号'};
@@ -767,6 +767,12 @@ const LABELRE=new RegExp('^[^A-Za-z0-9À-ÿ\\u3400-\\u9fff]*((?:'+LBLALL+')(?![A
 const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|shipper|consignor|consignee|carrier|name|company|exp[eé]diteur|destinataire|transporteur|chargeur|absender|empf[aä]nger|frachtf[uü]hrer|firma|发货人|托运人|发件人|收货人|收件人|承运人|承运商)\s*(?:\([^)]*\))?\s*[:\-]?\s*/i;
 function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
  return /[A-Za-zÀ-ÿ\u3400-\u9fff]{2}/.test(t)&&t.length>=2?t.slice(0,120):'';}
+const CONFUS={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',G:'6',Z:'2',T:'7',J:'3'};
+const CONFUS_REV={'0':'O','1':'I','5':'S','8':'B','6':'G','2':'Z','7':'T','3':'J'};
+function fixNif(v){const s0=nrm(v);
+ for(let i=0;i<s0.length;i++){const a=CONFUS[s0[i]];if(a){const t=s0.slice(0,i)+a+s0.slice(i+1);if(nifOk(t))return t;}}
+ for(let i=0;i<s0.length;i++){const a=CONFUS_REV[s0[i]];if(a){const t=s0.slice(0,i)+a+s0.slice(i+1);if(nifOk(t))return t;}}
+ return null;}
 function parseNum(s){s=String(s).replace(/\s/g,'');const d=s.lastIndexOf('.'),c=s.lastIndexOf(',');
  if(d>=0&&c>=0){const dec=d>c?'.':',';s=s.split(dec==='.'?',':'.').join('');if(dec===',')s=s.replace(',','.');}
  else if(d>=0||c>=0){const sep=d>=0?'.':',',p=s.split(sep);
@@ -784,7 +790,7 @@ function parseDocText(text,opts){
  let T0=String(text).replace(/：/g,': ').replace(/，/g,', ').replace(/（/g,'(').replace(/）/g,')');
  T0=T0.replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1');
  const L=T0.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),R={};
- const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J]|\d{8}[A-Z]|[XYZ]\d{7}[A-Z])\b/g,SKIP=/conductor|chofer|driver|fahrer|chauffeur|司机/i;
+ const NIFRE=/\b(?:ES-?)?([A-HJ-NP-SUVW]\d{7}[0-9A-J]|\d{8}[A-Z]|[XYZ]\d{7}[A-Z]|\d{9})\b/g,SKIP=/conductor|chofer|driver|fahrer|chauffeur|司机/i;
  const VATRE=/(?:\b(?:VAT|TVA|USt-?IdNr\.?|UID|Tax\s?ID|N°\s?TVA)\b|税号|统一社会信用代码)\s*(?:No\.?|Nr\.?|N°)?\s*[:#.]?\s*((?:[A-Z]{2}\s?[A-Z0-9]{8,12})|[0-9A-Z]{18})/i;
  const found={},unas=[];
  L.forEach((ln,i)=>{if(SKIP.test(ln))return;
@@ -792,13 +798,26 @@ function parseDocText(text,opts){
   const nameOf=idx=>{let n=cleanName(ln.slice(0,idx));if(!n&&i>0&&!SKIP.test(L[i-1]))n=cleanName(L[i-1]);if(!n)n=cleanName(ln.slice(idx));return n;};
   const add=(rec,role)=>{if(isLow(ln)){doubts.push({t:'nif',nif:rec.nif,name:rec.name,why:'lectura poco nítida'});return;}if(role&&!found[role])found[role]=rec;else unas.push(rec);};
   let m,any=false;NIFRE.lastIndex=0;
-  while((m=NIFRE.exec(ln))){const v=m[1];if(!nifOk(v))continue;any=true;add({nif:v,name:nameOf(m.index),i},roleOf());}
+  while((m=NIFRE.exec(ln))){let v=m[1],fixed=false;
+   if(!nifOk(v)){const fx=fixNif(v);if(fx){v=fx;fixed=true;}else continue;}
+   any=true;add({nif:v,name:nameOf(m.index),i,fix:fixed||undefined},roleOf());}
   if(!any){const fm=ln.match(VATRE);if(fm&&!/^ES/i.test(fm[1]))add({nif:fm[1].replace(/\s/g,'').toUpperCase(),name:nameOf(fm.index),i,foreign:true},roleOf());}});
  if(strict)unas.forEach(u=>doubts.push({t:'nif',nif:u.nif,name:u.name,why:'sin identificar de quién es'}));
  else ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
  ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
   for(const ln of L){if(SKIP.test(ln))continue;const x=ln.match(new RegExp('^(?:'+re.source+')[^:]{0,30}:\\s*(.{2,})$','i'));
    if(x){const n=cleanName(x[1]);if(n){if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:L.indexOf(ln)};break;}}}});
+ // Si el CIF no se ha leído, al menos el nombre: etiqueta sola y nombre en la línea siguiente.
+ ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
+  for(let k=0;k<L.length;k++){if(SKIP.test(L[k]))continue;
+   const lab=L[k].match(new RegExp('^(?:'+re.source+')\\s*(?:\\([^)]*\\))?\\s*[:\\-]?\\s*(.*)$','i'));
+   if(!lab)continue;
+   let n=cleanName(lab[1]||'');
+   if(!n&&k+1<L.length)n=cleanName(L[k+1]);
+   if(!n&&k+2<L.length)n=cleanName(L[k+2]);
+   if(!n)continue;
+   if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:k};
+   break;}});
  if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
  R.nif=found;
  const T=L.join('\n'),PR=/\bR\s?-?\s?(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/;
@@ -812,16 +831,20 @@ function parseDocText(text,opts){
  const WR=/(\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(?:(?:kgs?|kilos?|kilogramos?|kilogrammes?|kilogramm)(?![A-Za-z])|公斤|千克)/i,WLBL=new RegExp(SRC.peso,'i');
  let w=null,wl=null;
  for(const ln of L){if(WLBL.test(ln)){const x=ln.match(WR);if(x){w=parseNum(x[1]);wl=ln;break;}}}
- if(w==null)for(const ln of L){const x=ln.match(WR);if(x){const v=parseNum(x[1]);if(strict){doubts.push({t:'peso',v:v+' kg',why:'sin la etiqueta «peso»'});break;}w=v;wl=ln;break;}}
+ if(w==null)for(const ln of L){const x=ln.match(WR);if(x){w=parseNum(x[1]);wl=ln;break;}}
  if(w>0){if(isLow(wl))doubts.push({t:'peso',v:w+' kg',why:'lectura poco nítida'});else if(w>44000||w<1)doubts.push({t:'peso',v:w+' kg',why:'peso poco plausible'});else R.peso=w;}
  const BR=/(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|palettes?|paletten|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?|packages?|pieces?|cartons?|colis|kartons?|kisten?|packst[uü]cke|sacks?|drums?|f[uü]sser|f[uü]ts?|rolls?|rouleaux?|托盘|箱|件|桶|卷)(?![A-Za-z])/i;
  for(const ln of L){const x=ln.match(BR);if(x){if(isLow(ln)){doubts.push({t:'bultos',v:x[0],why:'lectura poco nítida'});break;}R.bul=x[1];R.tb=tbOf(x[2]);break;}}
  const DESC=new RegExp('^(?:'+SRC.desc+')\\s*[:\\-]\\s*(.{3,})$','i');
  for(const ln of L){const x=ln.match(DESC);if(x){if(isLow(ln))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});else R.desc=x[1].trim().slice(0,200);break;}}
+ if(!R.desc){const hi=L.findIndex(ln=>new RegExp('^(?:'+SRC.desc+')','i').test(ln));
+  if(hi>=0){for(let k=hi+1;k<Math.min(L.length,hi+10);k++){const ln=L[k];if(/\b\d{5,}\b/.test(ln))continue;
+   const wd=ln.replace(/[^A-Za-zÀ-ÿ ]/g,' ').trim().split(/\s+/).filter(x=>x.length>2);
+   if(wd.length>=2&&!/^(?:total|suma|observaciones|firma|sello)$/i.test(wd[0])){R.desc=ln.replace(/\s+\d[\d.,\s]*(?:kgs?|kilos?|kilogramos?|uds?\.?|unidades?|pcs)?\s*$/i,'').trim().slice(0,200);break;}}}}
  const REFRE=new RegExp('(?:'+SRC.ref+')(?![A-Za-zÀ-ÿ])','i');
  const tokOk=t=>/^[A-Z0-9][A-Z0-9\/\-.]{2,24}$/i.test(t)&&/\d/.test(t)&&!/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(t);
  const refFrom=s=>{s=s.replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|number|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'');
-  for(const t of s.split(/\s+/)){const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;if(/^[A-Za-zÀ-ÿ]{2,}$/.test(c))break;}return '';};
+  let k=0;for(const t of s.split(/\s+/)){if(++k>6)break;const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;}return '';};
  for(let i=0;i<L.length;i++){const mm=L[i].match(REFRE);if(!mm)continue;let v=refFrom(L[i].slice(mm.index+mm[0].length));
   if(!v&&i+1<L.length&&!LABELRE.test(L[i+1]))v=refFrom(L[i+1]);
   if(v){if(isLow(L[i]))doubts.push({t:'ref',v,why:'lectura poco nítida'});else R.ref=v;break;}}
