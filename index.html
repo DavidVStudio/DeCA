@@ -154,10 +154,6 @@
 <fieldset id="setsec"><legend>Servicio y clave</legend>
 <details><summary>Configuración del servicio</summary>
  <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de datos y PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
- <label for="g_pdfkey" data-tip="pdfkey">Clave del servicio</label>
- <input id="g_pdfkey" type="password" autocomplete="off" placeholder="clave del vault de Instinct">
- <label><input type="checkbox" id="g_pdfrem"> Recordar la clave solo durante esta sesión del navegador</label>
- <label><input type="checkbox" id="g_pdfperm"> Recordar la clave de forma permanente en este equipo</label>
  <label data-tip="rnd"><input type="checkbox" class="lock" id="g_rnd"> Añadir sufijo aleatorio al nombre del archivo</label>
  <button class="s" onclick="check()">Comprobar la configuración</button>
  <hr>
@@ -213,7 +209,6 @@ const TIPS={
  foreign:'No se valida el formato de NIF/DNI.',
  rnd:'Hace la URL no adivinable.',
  pdfsrv:'Dirección del servicio que guarda los PDFs y el catálogo (Cloudflare). No hace falta cambiarla.',
- pdfkey:'Clave del servicio. Se copia una vez del vault de Instinct y sirve para subir el documento y para el catálogo. Sin ella no se puede generar el DeCA.',
  sync:'Se guarda en un repositorio <b>privado</b> a través de tu servicio de Cloudflare y se sincroniza al iniciar (empresas, mercancías, datos ADR…). <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).',
  syncp:'Solo se sincroniza si la denominación parece de empresa (S.L., S.A., etc.). No marcar si es una persona física.',
  lock:'Es un bloqueo contra cambios accidentales, no una medida de seguridad.',
@@ -324,7 +319,7 @@ async function api(c,path,opt){
 function apiErr(r,msg){return new Error(msg+' (HTTP '+r.status+').');}
 async function pull(){
  const c=cfg();
- if(!c.pdfkey)throw new Error('Falta la clave del servicio (Ajustes → Servicio y clave).');
+ if(!authToken())throw new Error('Entra con tu usuario para usar el servicio.');
  const r=await api(c,'/api/catalogo',{cache:'no-store'});
  if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401).');
  if(r.status===404){cldSha=null;pulled=true;return;}
@@ -356,13 +351,8 @@ async function cloudClear(){$('log').innerHTML='';try{if(!confirm('¿Borrar el c
 const SAVE=['g_pdfsrv'];
 SAVE.forEach(id=>{const v=store.get('deca_'+id);if(v)$(id).value=v;});
 ['deca_tok','deca_tokc'].forEach(k=>{store.del(k);sess.del(k);}); /* limpia tokens de versiones anteriores */
-if(store.get('deca_pdfkey')){$('g_pdfkey').value=store.get('deca_pdfkey');$('g_pdfperm').checked=true;}
-else if(sess.get('deca_pdfkey')){$('g_pdfkey').value=sess.get('deca_pdfkey');$('g_pdfrem').checked=true;}
-function persistPdfKey(){const k=$('g_pdfkey').value.trim();
- if(k&&$('g_pdfperm').checked){store.set('deca_pdfkey',k);sess.del('deca_pdfkey');}
- else if(k&&$('g_pdfrem').checked){sess.set('deca_pdfkey',k);store.del('deca_pdfkey');}
- else{store.del('deca_pdfkey');sess.del('deca_pdfkey');}}
-$('g_pdfkey').addEventListener('change',()=>{persistPdfKey();startSync();});
+/* La clave compartida ya no se usa: se borra de los equipos donde estuviera guardada. */
+['deca_pdfkey'].forEach(k=>{store.del(k);sess.del(k);});
 
 /* ---------- Sesión de usuario ---------- */
 const SESK='deca_ses';
@@ -370,7 +360,7 @@ let SES=null;
 function sesLeer(){try{const a=store.get(SESK)||sess.get(SESK);return a?JSON.parse(a):null;}catch(e){return null;}}
 function sesGuardar(rec){SES=rec||null;if(!rec){store.del(SESK);sess.del(SESK);return;}
  const j=JSON.stringify(rec);(rec.recordar?store:sess).set(SESK,j);}
-function authToken(){return SES&&SES.token?SES.token:$('g_pdfkey').value.trim();}
+function authToken(){return SES&&SES.token?SES.token:'';}
 const esAdmin=()=>!SES||SES.rol==='admin';
 
 async function doLogin(){
@@ -398,8 +388,6 @@ async function arrancar(){
    if(r.ok){const j=await r.json();sesGuardar({...g,...j,token:g.token,recordar:g.recordar});}
    else sesGuardar(null);}
   catch(e){SES=g;}
- }else if($('g_pdfkey').value.trim()){
-  SES={token:'',usuario:'clave del servicio',rol:'admin',via:'clave'};
  }
  aplicarSesion();}
 
@@ -528,11 +516,11 @@ function cifOk(v){v=nrm(v);const m=v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-
  if('PQRSNW'.includes(m[1]))return m[3]===l;if('ABEH'.includes(m[1]))return m[3]===String(c);return m[3]===String(c)||m[3]===l;}
 const nifOk=v=>dniNie(v)||cifOk(v);
 
-function cfg(){return {srv:$('g_pdfsrv').value.trim().replace(/\/+$/,''),pdfkey:$('g_pdfkey').value.trim()};}
+function cfg(){return {srv:$('g_pdfsrv').value.trim().replace(/\/+$/,'')};}
 function pdfId(){const b=crypto.getRandomValues(new Uint8Array(24));return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');}
 async function subirPdf(c,bytes,id,name){
  try{const r=await fetch(c.srv+'/upload?id='+id+'&filename='+encodeURIComponent(name),
-  {method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey,'Content-Type':'application/pdf'},body:bytes});
+  {method:'POST',headers:{'Authorization':'Bearer '+authToken(),'Content-Type':'application/pdf'},body:bytes});
   return r.status;}
  catch(e){throw new Error('Sin conexión con el servicio de PDFs ('+e.message+').');}}
 async function reservar(c,ymd){
@@ -549,7 +537,7 @@ async function check(){
  $('log').innerHTML='';const c=cfg();
  try{
   if(!/^https:\/\//i.test(c.srv))throw new Error('La dirección del servicio debe empezar por https://');
-  if(!c.pdfkey)throw new Error('Falta la clave del servicio (Ajustes → Servicio y clave).');
+  if(!authToken())throw new Error('Entra con tu usuario para usar el servicio.');
   const r=await api(c,'/api/diagnostico',{cache:'no-store'});
   if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401): vuelve a copiarla del vault de Instinct.');
   if(!r.ok)throw apiErr(r,'El servicio no responde bien');
@@ -561,9 +549,9 @@ async function check(){
   else if(d.datos&&d.datos.error)log('No se pudo comprobar el repositorio del catálogo ('+esc(d.datos.error)+').','er');
   if(d.pages&&d.pages.estado)log('GitHub Pages: estado '+esc(d.pages.estado)+'.');
   log('✔ Servicio en marcha (guarda los PDFs '+esc(String(d.retencionDias||''))+' días).','ok');
-  const t=await fetch(c.srv+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey},body:new Uint8Array([0])});
-  if(t.status===200){const j2=await t.json();await fetch(c.srv+'/p/'+j2.id,{method:'DELETE',headers:{'Authorization':'Bearer '+c.pdfkey}});log('✔ La clave sirve para subir y deshacer la prueba.','ok');}
-  else if(t.status===401)log('La clave no es válida: vuelve a copiarla del vault de Instinct.','er');
+  const t=await fetch(c.srv+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+authToken()},body:new Uint8Array([0])});
+  if(t.status===200){const j2=await t.json();await fetch(c.srv+'/p/'+j2.id,{method:'DELETE',headers:{'Authorization':'Bearer '+authToken()}});log('✔ La sesión sirve para subir y deshacer la prueba.','ok');}
+  else if(t.status===401)log('La sesión no es válida: vuelve a entrar.','er');
   else log('Prueba de subida: HTTP '+t.status+'.','er');
  }catch(e){log(e.message,'er');}
 }
@@ -1226,7 +1214,7 @@ async function run(upload){
    window.open(URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),'_blank');log('Vista previa generada (sin número, sin QR; no es válida).');
    if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' '),'er');return;}
   if(!/^https:\/\//i.test(c.srv))vErr('g_pdfsrv','La dirección del servicio debe empezar por https://');
-  if(!c.pdfkey)vErr('g_pdfkey','Falta la clave del servicio (apartado Servicio y clave).');
+  if(!authToken())vErr('l_user','Entra con tu usuario antes de generar el documento.');
   log('Asignando número…');
   const code=await reservar(c,ymd);
   let done=null;
