@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://api.github.com https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -74,7 +74,7 @@
 <header class="top"><div class="wrap">
  <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#8EE53F"/><path d="M12 9h11l6 6v15a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#0A1F44"/><path d="M15.5 22l3.2 3.2 6.3-7.4" fill="none" stroke="#8EE53F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
  <div><h1>Documento de transporte</h1><p>Generador de DeCA · ADR · QR verificable</p></div>
- <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Subida a repositorio y verificación de la URL · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
+ <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Guardado en tu servicio de Cloudflare y verificación del enlace · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
 </div></header>
 <main>
 <div id="sri" class="note" role="status" hidden></div>
@@ -134,38 +134,18 @@
  <button data-tip="lock" onclick="unlockSettings()">Desbloquear ajustes</button><button class="s" onclick="setLock(true)">Bloquear</button>
 </fieldset>
 
-<fieldset><legend>Repositorios y sincronización</legend>
-<details><summary>Configuración de GitHub</summary>
- <div class="g">
-  <div><label for="g_owner">Usuario</label><input id="g_owner" value="DavidVStudio" autocomplete="off"></div>
-  <div><label for="g_repo">Repositorio público (aplicación y numeración)</label><input id="g_repo" value="DeCA" autocomplete="off"></div>
-  <div><label for="g_branch">Rama</label><input id="g_branch" value="main" autocomplete="off"></div>
-  <div hidden><label for="g_dir">Carpeta de PDFs (ya no se usa)</label><input id="g_dir" value="pdf" autocomplete="off"></div>
- </div>
- <label for="g_base" hidden>URL base pública (GitHub Pages, ya no se usa)</label><input id="g_base" value="https://davidvstudio.github.io/DeCA/pdf/" autocomplete="off" hidden>
- <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
- <label for="g_pdfkey" data-tip="pdfkey">Clave de subida de PDFs</label>
+<fieldset><legend>Servicio y clave</legend>
+<details><summary>Configuración del servicio</summary>
+ <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de datos y PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
+ <label for="g_pdfkey" data-tip="pdfkey">Clave del servicio</label>
  <input id="g_pdfkey" type="password" autocomplete="off" placeholder="clave del vault de Instinct">
  <label><input type="checkbox" id="g_pdfrem"> Recordar la clave solo durante esta sesión del navegador</label>
  <label><input type="checkbox" id="g_pdfperm"> Recordar la clave de forma permanente en este equipo</label>
- <label for="g_token" data-tip="token">Token de acceso</label>
- <input id="g_token" type="password" autocomplete="off" placeholder="github_pat_…">
- <label><input type="checkbox" class="lock" id="g_rem"> Recordar el token solo durante esta sesión del navegador</label>
- <label><input type="checkbox" class="lock" id="g_perm"> Recordar el token de forma permanente en este equipo</label>
- <label for="g_pass" data-tip="pass">Contraseña local para cifrar el token</label>
- <input id="g_pass" type="password" autocomplete="new-password">
- <div id="unlock" class="note" hidden>
-  <label for="u_pass">Hay un token guardado y cifrado en este equipo. Introduce tu contraseña local:</label>
-  <input id="u_pass" type="password" autocomplete="current-password">
-  <button onclick="unlock()">Desbloquear</button>
- </div>
- <button class="s" onclick="forgetToken()">Olvidar el token guardado en este equipo</button>
  <label data-tip="rnd"><input type="checkbox" class="lock" id="g_rnd"> Añadir sufijo aleatorio al nombre del archivo</label>
- <button class="s" onclick="check()">Comprobar configuración y GitHub Pages</button>
+ <button class="s" onclick="check()">Comprobar la configuración</button>
  <hr>
  <p><b>Catálogo sincronizado entre dispositivos</b></p>
- <div class="g"><div><label for="g_drepo" data-tip="sync">Repositorio PRIVADO de datos</label><input id="g_drepo" value="DeCA-datos" autocomplete="off"></div></div>
- <label data-tip="sync"><input type="checkbox" class="lock" id="sync_on"> Registrar todo en DeCA-datos (catálogo sincronizado)</label>
+ <label data-tip="sync"><input type="checkbox" class="lock" id="sync_on"> Registrar todo en el catálogo de la nube</label>
  <button class="s" onclick="syncNow()">Sincronizar ahora</button>
  <button class="s" onclick="cloudClear()">Vaciar catálogo en la nube</button>
 </details></fieldset>
@@ -198,12 +178,10 @@ const TIPS={
  incpd:'Nombre, DNI/NIE y teléfono del conductor. No los exige la norma y el PDF es accesible para quien tenga el enlace.',
  dpo:'Email o teléfono para ejercer derechos de protección de datos. Obligatorio si rellenas DNI o teléfono del conductor.',
  foreign:'No se valida el formato de NIF/DNI.',
- token:'Token «fine-grained» solo para los repositorios DeCA y DeCA-datos, con permisos Contents: Read and write y Pages: Read-only, y con caducidad.',
- pass:'Muy recomendada. Cifra el token en este equipo; se pedirá al abrir la aplicación y no se guarda.',
  rnd:'Hace la URL no adivinable.',
- pdfsrv:'Dirección del servicio que guarda y sirve los PDFs (Cloudflare). No hace falta cambiarla.',
- pdfkey:'Clave del servicio de PDFs. Se copia una vez del vault de Instinct. Sin ella no se puede subir el documento.',
- sync:'Se guarda en un repositorio <b>privado</b> aparte y se sincroniza al iniciar (empresas, mercancías, datos ADR…). La app se niega a usarlo si es público. <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).',
+ pdfsrv:'Dirección del servicio que guarda los PDFs y el catálogo (Cloudflare). No hace falta cambiarla.',
+ pdfkey:'Clave del servicio. Se copia una vez del vault de Instinct y sirve para subir el documento y para el catálogo. Sin ella no se puede generar el DeCA.',
+ sync:'Se guarda en un repositorio <b>privado</b> a través de tu servicio de Cloudflare y se sincroniza al iniciar (empresas, mercancías, datos ADR…). <b>Nunca</b> se sincronizan datos del conductor ni de personas físicas (NIF/DNI/NIE).',
  syncp:'Solo se sincroniza si la denominación parece de empresa (S.L., S.A., etc.). No marcar si es una persona física.',
  lock:'Es un bloqueo contra cambios accidentales, no una medida de seguridad.',
  dirs:'Se abren en otra pestaña y la app no les envía ningún dato: copia el nombre o el CIF y pégalo en su buscador. Úsalos solo con empresas.'};
@@ -298,81 +276,61 @@ function writeStore(S){
 function cacheCld(){if($('sync_on').checked)store.set('deca_cld',JSON.stringify({mem:CLD.mem,prof:CLD.prof}));}
 $('sync_on').addEventListener('change',()=>{if($('sync_on').checked)startSync();});
 
-/* ---------- Sincronización con repositorio PRIVADO ---------- */
-let dPriv=false,pulled=false,cldSha=null;
-const dcfg=()=>({owner:$('g_owner').value.trim(),repo:$('g_drepo').value.trim()||'DeCA-datos',token:$('g_token').value.trim()});
+/* ---------- Servicio de Cloudflare: catálogo y numeración ---------- */
+let pulled=false,cldSha=null;
 function mergeInto(A,B){
  Object.entries(B.mem||{}).forEach(([k,v])=>{if(BADK.has(k)||!Array.isArray(v))return;A.mem[k]=[...new Set([...(A.mem[k]||[]),...v.filter(x=>typeof x==='string')])].slice(0,200);});
  Object.entries(B.prof||{}).forEach(([g,m])=>{if(BADK.has(g)||!m||typeof m!=='object')return;A.prof[g]=A.prof[g]||{};
   Object.entries(m).forEach(([n,o])=>{if(BADK.has(n)||!o||typeof o!=='object')return;const clean={};Object.entries(o).forEach(([k,v])=>{if(typeof v==='string'&&!BADK.has(k))clean[k]=v;});A.prof[g][n]={...clean,...(A.prof[g][n]||{})};});});}
-async function dEnsure(){
- if(dPriv)return;const c=dcfg();if(!c.token)throw new Error('Introduce el token de GitHub para sincronizar.');
- const r=await gh(c,'',{},2);
- if(r.status===404)throw new Error('No encuentro el repositorio de datos '+c.owner+'/'+c.repo+'. Créalo como PRIVADO y da acceso al token.');
- if(!r.ok)throw new Error(rateMsg(r)||'No se pudo consultar el repositorio de datos (HTTP '+r.status+').');
- if(!(await r.json()).private)throw new Error('El repositorio de datos es PÚBLICO. Por seguridad no se sincroniza nada: conviértelo en privado.');
- dPriv=true;}
+async function api(c,path,opt){
+ opt=opt||{};
+ const init={method:opt.method||'GET',headers:{'Authorization':'Bearer '+c.pdfkey}};
+ if(opt.cache)init.cache=opt.cache;
+ if(opt.body!==undefined){init.headers['Content-Type']='application/json';init.body=typeof opt.body==='string'?opt.body:JSON.stringify(opt.body);}
+ return fetch(c.srv+path,init);}
+function apiErr(r,msg){return new Error(msg+' (HTTP '+r.status+').');}
 async function pull(){
- await dEnsure();const c=dcfg(),r=await gh(c,'/contents/catalogo.json',{},2);
+ const c=cfg();
+ if(!c.pdfkey)throw new Error('Falta la clave del servicio (Ajustes → Servicio y clave).');
+ const r=await api(c,'/api/catalogo',{cache:'no-store'});
+ if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401).');
  if(r.status===404){cldSha=null;pulled=true;return;}
- if(!r.ok)throw new Error(rateMsg(r)||'No se pudo leer el catálogo (HTTP '+r.status+').');
- const j=await r.json();cldSha=j.sha;
- const txt=new TextDecoder().decode(Uint8Array.from(atob(String(j.content).replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
+ if(!r.ok)throw apiErr(r,'No se pudo leer el catálogo');
+ const j=await r.json();
+ if(!j.existe){cldSha=null;pulled=true;return;}
+ cldSha=j.sha||null;
+ const txt=new TextDecoder().decode(Uint8Array.from(atob(String(j.content||'').replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
  mergeInto(CLD,safeParse(txt));cacheCld();dlAll();pulled=true;}
 async function push(){
- await dEnsure();const c=dcfg();
+ const c=cfg();
  for(let i=0;i<3;i++){
-  const body={message:'Catálogo '+new Date().toISOString(),content:b64(new TextEncoder().encode(JSON.stringify({v:1,mem:CLD.mem,prof:CLD.prof})))};if(cldSha)body.sha=cldSha;
-  const r=await gh(c,'/contents/catalogo.json',{method:'PUT',body:JSON.stringify(body)},2);
-  if(r.ok){cldSha=(await r.json()).content.sha;cacheCld();return;}
-  if(r.status===409||r.status===422){await pull();continue;}
-  throw new Error(rateMsg(r)||'No se pudo guardar el catálogo (HTTP '+r.status+').');}
+  const body={content:b64(new TextEncoder().encode(JSON.stringify({v:1,mem:CLD.mem,prof:CLD.prof})))};
+  if(cldSha)body.sha=cldSha;
+  const r=await api(c,'/api/catalogo',{method:'PUT',body:body});
+  if(r.ok){const j=await r.json();cldSha=j.sha||cldSha;cacheCld();return;}
+  if(r.status===409){await pull();continue;}
+  if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401).');
+  throw apiErr(r,'No se pudo guardar el catálogo');}
  throw new Error('Conflicto al guardar el catálogo; reintenta.');}
-function startSync(){if($('sync_on').checked&&$('g_token').value.trim())pull().then(()=>log('Catálogo sincronizado al iniciar.','ok')).catch(e=>log(e.message,'er'));}
+function startSync(){if($('sync_on').checked&&$('g_pdfkey').value.trim())pull().then(()=>log('Catálogo sincronizado al iniciar.','ok')).catch(e=>log(e.message,'er'));}
 async function syncNow(){$('log').innerHTML='';try{if(!$('sync_on').checked)throw new Error('La sincronización está desactivada (ajuste protegido).');await pull();await push();log('Catálogo sincronizado.','ok');}catch(e){log(e.message,'er');}}
-async function cloudClear(){$('log').innerHTML='';try{if(!confirm('¿Borrar el catálogo guardado en la nube (repositorio privado)?'))return;await dEnsure();await pull();
- if(cldSha){const r=await gh(dcfg(),'/contents/catalogo.json',{method:'DELETE',body:JSON.stringify({message:'Borrado del catálogo',sha:cldSha})},2);if(!r.ok)throw new Error('No se pudo borrar (HTTP '+r.status+').');}
+async function cloudClear(){$('log').innerHTML='';try{if(!confirm('¿Borrar el catálogo guardado en la nube?'))return;await pull();
+ const c=cfg();
+ if(cldSha){const r=await api(c,'/api/catalogo',{method:'DELETE',body:{sha:cldSha}});if(!r.ok)throw apiErr(r,'No se pudo borrar');}
  CLD.mem={};CLD.prof={};cldSha=null;cacheCld();dlAll();log('Catálogo en la nube vaciado.','ok');}catch(e){log(e.message,'er');}}
 
-/* ---------- Token: recordar de forma permanente (cifrado opcional) ---------- */
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dkey(pass,salt){const km=await crypto.subtle.importKey('raw',TXT.encode(pass),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
-async function encTok(tok,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await dkey(pass,salt),TXT.encode(tok)));
- return JSON.stringify({s:b64(salt),i:b64(iv),c:b64(ct)});}
-async function decTok(json,pass){const o=JSON.parse(json);
- return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},await dkey(pass,unb64(o.s)),unb64(o.c)));}
-async function persistToken(){
- const tok=$('g_token').value.trim();if(!tok)return;
- try{
-  if($('g_perm').checked){const pass=$('g_pass').value;
-   if(pass){store.set('deca_tokc',await encTok(tok,pass));store.del('deca_tok');}
-   else if(!store.get('deca_tokc')){store.set('deca_tok',tok);}
-   sess.del('deca_tok');}
-  else if($('g_rem').checked){sess.set('deca_tok',tok);}
-  else{sess.del('deca_tok');}
- }catch(e){log('No se pudo guardar el token: '+e.message,'er');}}
-function forgetToken(){['deca_tok','deca_tokc'].forEach(k=>{store.del(k);sess.del(k);});$('g_token').value='';$('g_pass').value='';$('g_perm').checked=false;$('g_rem').checked=false;$('unlock').hidden=true;dPriv=false;pulled=false;log('Token borrado de este equipo.','ok');}
-async function unlock(){
- try{$('g_token').value=await decTok(store.get('deca_tokc'),$('u_pass').value);$('unlock').hidden=true;$('u_pass').value='';$('g_perm').checked=true;
-  log('Token desbloqueado.','ok');startSync();}
- catch(e){log('Contraseña incorrecta o datos dañados.','er');}}
-$('g_token').addEventListener('change',()=>{persistToken();startSync();});
-
 /* ---------- Configuración persistente (sin datos personales) ---------- */
-const SAVE=['g_owner','g_repo','g_branch','g_dir','g_base','g_drepo','g_pdfsrv'];
+const SAVE=['g_pdfsrv'];
 SAVE.forEach(id=>{const v=store.get('deca_'+id);if(v)$(id).value=v;});
-if(store.get('deca_tokc')){$('unlock').hidden=false;$('g_perm').checked=true;}
-else if(store.get('deca_tok')){$('g_token').value=store.get('deca_tok');$('g_perm').checked=true;startSync();}
-else if(sess.get('deca_tok')){$('g_token').value=sess.get('deca_tok');$('g_rem').checked=true;startSync();}
+['deca_tok','deca_tokc'].forEach(k=>{store.del(k);sess.del(k);}); /* limpia tokens de versiones anteriores */
 if(store.get('deca_pdfkey')){$('g_pdfkey').value=store.get('deca_pdfkey');$('g_pdfperm').checked=true;}
 else if(sess.get('deca_pdfkey')){$('g_pdfkey').value=sess.get('deca_pdfkey');$('g_pdfrem').checked=true;}
 function persistPdfKey(){const k=$('g_pdfkey').value.trim();
  if(k&&$('g_pdfperm').checked){store.set('deca_pdfkey',k);sess.del('deca_pdfkey');}
  else if(k&&$('g_pdfrem').checked){sess.set('deca_pdfkey',k);store.del('deca_pdfkey');}
  else{store.del('deca_pdfkey');sess.del('deca_pdfkey');}}
-$('g_pdfkey').addEventListener('change',persistPdfKey);
+$('g_pdfkey').addEventListener('change',()=>{persistPdfKey();startSync();});
+if($('g_pdfkey').value.trim())startSync();
 
 /* ---------- Líneas de mercancía ---------- */
 let lineN=0;
@@ -433,68 +391,43 @@ function cifOk(v){v=nrm(v);const m=v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-
  if('PQRSNW'.includes(m[1]))return m[3]===l;if('ABEH'.includes(m[1]))return m[3]===String(c);return m[3]===String(c)||m[3]===l;}
 const nifOk=v=>dniNie(v)||cifOk(v);
 
-function cfg(){const c={owner:$('g_owner').value.trim(),repo:$('g_repo').value.trim(),branch:$('g_branch').value.trim()||'main',
- dir:$('g_dir').value.trim().replace(/^\/+|\/+$/g,''),base:$('g_base').value.trim(),token:$('g_token').value.trim(),
- srv:$('g_pdfsrv').value.trim().replace(/\/+$/,''),pdfkey:$('g_pdfkey').value.trim()};
- if(!c.base.endsWith('/'))c.base+='/';return c;}
+function cfg(){return {srv:$('g_pdfsrv').value.trim().replace(/\/+$/,''),pdfkey:$('g_pdfkey').value.trim()};}
 function pdfId(){const b=crypto.getRandomValues(new Uint8Array(24));return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');}
 async function subirPdf(c,bytes,id,name){
  try{const r=await fetch(c.srv+'/upload?id='+id+'&filename='+encodeURIComponent(name),
   {method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey,'Content-Type':'application/pdf'},body:bytes});
   return r.status;}
  catch(e){throw new Error('Sin conexión con el servicio de PDFs ('+e.message+').');}}
-async function gh(c,path,opt={},tries=1){
- for(let i=0;;i++){
-  try{const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+path,{...opt,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}});
-   if(r.status>=500&&i<tries-1){await sleep(1000*(i+1));continue;}return r;}
-  catch(e){if(i>=tries-1)throw new Error('Sin conexión con GitHub: '+e.message);await sleep(1000*(i+1));}}}
-function rateMsg(r){if((r.status===403||r.status===429)&&r.headers.get('x-ratelimit-remaining')==='0'){const t=new Date(parseInt(r.headers.get('x-ratelimit-reset'),10)*1000);return 'Límite de peticiones de GitHub alcanzado; reintenta a las '+t.toLocaleTimeString('es-ES')+'.';}return null;}
-async function repoInfo(c){
- const r=await gh(c,'',{},2);
- if(r.status===401)throw new Error('Token no válido o caducado (HTTP 401).');
- if(r.status===404)throw new Error('GitHub no encuentra el repositorio '+c.owner+'/'+c.repo+' con este token. Revisa el nombre y que el token tenga acceso.');
- if(!r.ok)throw new Error(rateMsg(r)||'No se pudo consultar el repositorio (HTTP '+r.status+').');
- return await r.json();}
-async function nextSeq(c,ymd,ym){
- const r=await gh(c,'/contents/registro/'+ym+'?ref='+encodeURIComponent(c.branch),{},2);
- if(r.status===404)return 1;
- if(!r.ok)throw new Error(rateMsg(r)||'No se pudo leer el registro de numeración (HTTP '+r.status+').');
- let max=0;(await r.json()).forEach(f=>{const m=f.name.match(/^(\d{8})-(\d{3})\.txt$/);if(m&&m[1]===ymd)max=Math.max(max,parseInt(m[2],10));});return max+1;}
-async function reserve(c,ym,code){
- const r=await gh(c,'/contents/registro/'+ym+'/'+code+'.txt',{method:'PUT',body:JSON.stringify({message:'Reserva '+code,content:btoa(code+' '+new Date().toISOString()),branch:c.branch})});
- if(r.status===201||r.status===200)return true;if(r.status===422||r.status===409)return false;
- throw new Error(rateMsg(r)||'No se pudo reservar el número (HTTP '+r.status+'). Revisa token, permisos y rama.');}
-async function ensureNojekyll(c){try{const r=await gh(c,'/contents/.nojekyll?ref='+encodeURIComponent(c.branch));
- if(r.status===404)await gh(c,'/contents/.nojekyll',{method:'PUT',body:JSON.stringify({message:'Añade .nojekyll',content:btoa('\n'),branch:c.branch})});}catch(e){}}
+async function reservar(c,ymd){
+ const r=await api(c,'/api/numero',{method:'POST',body:{fecha:ymd}});
+ if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401). Vuelve a copiarla del vault de Instinct.');
+ if(r.status===503)throw new Error('El servicio no encontró un número libre; reintenta en un minuto.');
+ if(!r.ok)throw apiErr(r,'No se pudo reservar el número');
+ const j=await r.json();
+ if(!j.codigo)throw new Error('El servicio no devolvió ningún número.');
+ return j.codigo;}
 
 /* ---------- Diagnóstico ---------- */
 async function check(){
  $('log').innerHTML='';const c=cfg();
  try{
-  if(!c.token)throw new Error('Introduce el token de GitHub.');
-  const j=await repoInfo(c);
-  logH('Repositorio: <b>'+esc(j.full_name)+'</b> — '+(j.private?'<span class="er">PRIVADO</span>':'<span class="ok">público</span>')+' — rama por defecto: <b>'+esc(j.default_branch)+'</b>');
-  if(j.private)log('Un repositorio privado no sirve GitHub Pages en cuentas gratuitas: las URL darán 404. Cámbialo a público (Settings → General → Danger Zone → Change visibility).','er');
-  if(j.default_branch!==c.branch)log('La rama configurada ('+c.branch+') no es la rama por defecto ('+j.default_branch+'). Pages debe usar la misma rama donde se suben los PDFs.','er');
-  const pr=await gh(c,'/pages',{},2);
-  if(pr.ok){const p=await pr.json();
-   logH('GitHub Pages: estado <b>'+esc(p.status||'—')+'</b>, tipo de despliegue <b>'+esc(p.build_type||'—')+'</b>, origen: rama <b>'+esc((p.source||{}).branch||'—')+'</b>, carpeta <b>'+esc((p.source||{}).path||'—')+'</b>');
-   if(p.build_type==='workflow')log('Pages está configurado con «GitHub Actions» y no publicará tus carpetas. Cámbialo en Settings → Pages → Source → «Deploy from a branch».','er');
-   else if((p.source||{}).branch!==c.branch||(p.source||{}).path!=='/')log('Pages debe publicar la rama «'+c.branch+'» y la carpeta «/ (root)».','er');}
-  else if(pr.status===404)log('GitHub Pages no está activado, o el token no tiene el permiso «Pages: Read-only». Actívalo en Settings → Pages.','er');
-  else log('No se pudo consultar el estado de Pages (HTTP '+pr.status+').');
-  logH('Servicio de PDFs: <b>'+esc(c.srv||'(sin configurar)')+'</b>');
-  if(!c.pdfkey)log('Falta la clave del servicio de PDFs: no se podrá subir ningún documento.','er');
-  try{const h=await fetch(c.srv+'/health',{cache:'no-store'});
-   if(h.ok){const d=await h.json();log('✔ Servicio de PDFs en marcha (guarda los PDFs '+d.retentionDays+' días).','ok');}
-   else log('El servicio de PDFs responde HTTP '+h.status+'.','er');}
-  catch(e){log('No se pudo contactar con el servicio de PDFs ('+e.message+').','er');}
-  if(c.pdfkey){try{const t=await fetch(c.srv+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey},body:new Uint8Array([0])});
-   if(t.status===200){const d=await t.json();await fetch(c.srv+'/p/'+d.id,{method:'DELETE',headers:{'Authorization':'Bearer '+c.pdfkey}});
-    log('✔ La clave de subida es válida.','ok');}
-   else if(t.status===401)log('La clave de subida no es válida: vuelve a copiarla del vault de Instinct.','er');
-   else log('Prueba de subida: HTTP '+t.status+'.','er');}
-  catch(e){log('No se pudo probar la subida ('+e.message+').','er');}}
+  if(!/^https:\/\//i.test(c.srv))throw new Error('La dirección del servicio debe empezar por https://');
+  if(!c.pdfkey)throw new Error('Falta la clave del servicio (Ajustes → Servicio y clave).');
+  const r=await api(c,'/api/diagnostico',{cache:'no-store'});
+  if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401): vuelve a copiarla del vault de Instinct.');
+  if(!r.ok)throw apiErr(r,'El servicio no responde bien');
+  const d=await r.json();
+  if(!d.token)log('El servicio no tiene configurado el acceso a GitHub: no se podrá numerar ni sincronizar el catálogo.','er');
+  if(d.aplicacion&&d.aplicacion.repo)logH('Aplicación y numeración: <b>'+esc(d.aplicacion.repo)+'</b> — rama <b>'+esc(d.aplicacion.rama||'—')+'</b>');
+  else if(d.aplicacion&&d.aplicacion.error)log('No se pudo comprobar el repositorio de la aplicación ('+esc(d.aplicacion.error)+').','er');
+  if(d.datos&&d.datos.repo){logH('Catálogo: <b>'+esc(d.datos.repo)+'</b> — '+(d.datos.privado?'<span class="ok">privado</span>':'<span class="er">PÚBLICO</span>'));if(!d.datos.privado)log('El repositorio del catálogo es público: conviértelo en privado.','er');}
+  else if(d.datos&&d.datos.error)log('No se pudo comprobar el repositorio del catálogo ('+esc(d.datos.error)+').','er');
+  if(d.pages&&d.pages.estado)log('GitHub Pages: estado '+esc(d.pages.estado)+'.');
+  log('✔ Servicio en marcha (guarda los PDFs '+esc(String(d.retencionDias||''))+' días).','ok');
+  const t=await fetch(c.srv+'/upload',{method:'POST',headers:{'Authorization':'Bearer '+c.pdfkey},body:new Uint8Array([0])});
+  if(t.status===200){const j2=await t.json();await fetch(c.srv+'/p/'+j2.id,{method:'DELETE',headers:{'Authorization':'Bearer '+c.pdfkey}});log('✔ La clave sirve para subir y deshacer la prueba.','ok');}
+  else if(t.status===401)log('La clave no es válida: vuelve a copiarla del vault de Instinct.','er');
+  else log('Prueba de subida: HTTP '+t.status+'.','er');
  }catch(e){log(e.message,'er');}
 }
 
@@ -664,7 +597,7 @@ async function verify(url,el){
  for(let i=0;i<12;i++){await sleep(2500);
   try{const r=await fetch(url+'?v='+Date.now(),{cache:'no-store'});
    if(r.ok&&(r.headers.get('content-type')||'').includes('pdf')){el.className='ok';el.textContent='✔ Verificado: la URL descarga el PDF. Ya puede salir el servicio.';return;}}catch(e){}}
- el.className='er';el.textContent='No se ha podido verificar la URL. Usa «Comprobar configuración y GitHub Pages» para ver el motivo. ';
+ el.className='er';el.textContent='No se ha podido verificar la URL. Usa «Comprobar la configuración» para ver el motivo. ';
  const b=document.createElement('button');b.className='s';b.textContent='Reintentar verificación';b.onclick=()=>verify(url,el);el.appendChild(b);}
 
 /* ---------- Escaneo de albarán / CMR con la cámara (OCR en el navegador) ---------- */
@@ -1151,23 +1084,16 @@ async function run(upload){
   const lr=await libsReady;if(lr instanceof Error)throw lr;
   const lines=readForm(upload),c=cfg();
   SAVE.forEach(id=>store.set('deca_'+id,$(id).value));
-  await persistToken();
   const now=new Date(),yy=String(now.getFullYear()),mm=pad(now.getMonth()+1),ym=yy+mm,ymd=ym+pad(now.getDate());
   if(!upload){const bytes=await buildPdf(ymd+'-PRV','',lines,now,true);
    window.open(URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),'_blank');log('Vista previa generada (sin número, sin QR; no es válida).');
    if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' '),'er');return;}
-  if(!c.owner||!c.repo)vErr('g_owner','Falta el usuario o el repositorio de GitHub (apartado Repositorios).');
-  if(!c.token)vErr('g_token','Falta el token de GitHub. Pégalo en Ajustes → Repositorios; si no marcas «Recordar el token…», tendrás que volver a pegarlo cada vez que recargues la página.');
-  if(!/^https:\/\//i.test(c.srv))vErr('g_pdfsrv','La dirección del servicio de PDFs debe empezar por https://');
-  if(!c.pdfkey)vErr('g_pdfkey','Falta la clave del servicio de PDFs (apartado Repositorios).');
-  const info=await repoInfo(c);
-  if(info.private)throw new Error('El repositorio de PDFs es PRIVADO: GitHub Pages no puede publicarlos y el QR daría 404. Hazlo público (Settings → General → Danger Zone → Change visibility) y activa Pages.');
-  await ensureNojekyll(c);
+  if(!/^https:\/\//i.test(c.srv))vErr('g_pdfsrv','La dirección del servicio debe empezar por https://');
+  if(!c.pdfkey)vErr('g_pdfkey','Falta la clave del servicio (apartado Servicio y clave).');
   log('Asignando número…');
-  let seq=await nextSeq(c,ymd,ym),done=null;
-  for(let t=0;t<8&&!done;t++,seq++){
-   const code=ymd+'-'+pad(seq,3);
-   if(!(await reserve(c,ym,code))){log('El número '+code+' ya estaba reservado; pruebo el siguiente…');continue;}
+  const code=await reservar(c,ymd);
+  let done=null;
+  for(let t=0;t<3&&!done;t++){
    const name=code+($('g_rnd').checked?'_'+rnd():'')+'.pdf';
    const id=pdfId(),url=c.srv+'/p/'+id;
    const bytes=await buildPdf(code,url,lines,now,false);
@@ -1176,10 +1102,10 @@ async function run(upload){
    const st=await subirPdf(c,bytes,id,name);
    if(st===200)done={code,name,url,bytes};
    else if(st===409){log('Ese identificador ya estaba en uso; pruebo con otro…');continue;}
-   else if(st===401)throw new Error('La clave del servicio de PDFs no es válida (HTTP 401). Vuelve a copiarla del vault de Instinct en Ajustes → Repositorios. El número '+code+' ha quedado reservado sin documento.');
+   else if(st===401)throw new Error('La clave del servicio no es válida (HTTP 401). Vuelve a copiarla del vault de Instinct en Ajustes → Servicio y clave. El número '+code+' ha quedado reservado sin documento.');
    else if(st===413)throw new Error('El PDF supera el tamaño máximo que acepta el servicio de PDFs. El número '+code+' ha quedado reservado sin documento.');
    else throw new Error('Error al subir el PDF al servicio de Cloudflare (HTTP '+st+'). El número '+code+' ha quedado reservado sin documento: no lo reutilices para otro envío.');}
-  if(!done)throw new Error('No se pudo asignar un número libre.');
+  if(!done)throw new Error('No se pudo subir el documento.');
   saveLocal(done.bytes,done.name);
   if(bad.size)log('Aviso: se han sustituido caracteres no admitidos por el PDF: '+[...bad].join(' ')+'. Revisa el documento.','er');
   log('Subido: DeCA '+done.code+' (copia descargada en tu equipo).','ok');
