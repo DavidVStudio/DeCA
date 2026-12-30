@@ -1027,7 +1027,7 @@ async function scanPick(inp){
   let cv=null,textoPdf='';
   if(esPdf){say('Abriendo el PDF…');const p=await pdfPage(f);cv=p.cv;textoPdf=p.texto;}
   if(textoPdf){say('PDF leído ('+1+' página). Revisa los datos marcados en amarillo.');
-   applyOcr(textoPdf,[],{boxes:false,conf:100,h:0,v:0});return;}
+   applyOcr(textoPdf,new Set(),{boxes:false,conf:100,h:0,v:0});return;}
   if(!cv){say('Preparando la imagen…');cv=await prepImage(f,parseInt($('ocrRot').value,10)||0);}
   say('Buscando recuadros…');const rules=detectRules(grayOf(cv),cv.width,cv.height),boxes=rules.h.length>=3&&rules.v.length>=2;
   say('Preparando el motor de lectura…');
