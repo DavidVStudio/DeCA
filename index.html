@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="20261230-1905">
+<meta name="app-version" content="20261230-1912">
 <meta name="theme-color" content="#0A1F44">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
@@ -573,7 +573,7 @@ function readForm(upload){
   if($('h_tel').value.trim()&&!/^[+\d][\d\s().-]{6,19}$/.test($('h_tel').value.trim()))vErr('h_tel','Teléfono no válido.');
   if(($('h_dni').value.trim()||$('h_tel').value.trim())&&!$('g_dpo').value.trim())vErr('g_dpo','Indica un contacto para ejercer derechos de protección de datos o vacía el DNI y el teléfono del conductor.');}
  const start=new Date($('f_srv').value);if(isNaN(start))vErr('f_srv','Fecha y hora de inicio no válidas.');
- if(upload&&start.getTime()<Date.now())vErr('f_srv','El DeCA debe generarse antes del inicio efectivo del servicio (Resolución, apartado primero.2). Indica una fecha y hora futuras.');
+ if(upload&&start.getTime()<Date.now()-15*60000)vErr('f_srv','El DeCA debe generarse antes del inicio efectivo del servicio (Resolución, apartado primero.2). Indica una fecha y hora de ahora en adelante (se admiten hasta 15 minutos de margen).');
  if($('sus').value.trim()&&!/^\d{8}-\d{3}$/.test($('sus').value.trim()))vErr('sus','El nº del DeCA sustituido debe tener el formato AAAAMMDD-XXX.');
 
  lastCats={};const lines=[];let pts=0,anyAdr=false;
@@ -1383,6 +1383,11 @@ async function run(upload){
  finally{$('bgo').disabled=false;}
 }
 
+/* Propuesta de fecha y hora de inicio: el momento de emitir el documento. Es editable. */
+(function(){try{const el=document.getElementById('f_srv');if(!el||el.value)return;
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ el.value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}catch(e){}})();
 /* Si el navegador guardó una versión antigua de la página, se recarga sola una vez. */
 (function(){try{
  var m=document.querySelector('meta[name="app-version"]'),v=m?m.content:'';
