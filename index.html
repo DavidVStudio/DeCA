@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -100,13 +100,13 @@
 
 <fieldset><legend>Escanear documento (albarán, CMR…)</legend>
  <div style="max-width:440px"><label for="ocrLang">Idioma del documento</label>
- <select id="ocrLang"><option value="spa+eng+fra+deu">Español, inglés, francés y alemán</option><option value="chi_sim+eng">中文 · Chino simplificado (+ inglés)</option><option value="chi_tra+eng">中文 · Chino tradicional (+ inglés)</option></select></div>
+ <select id="ocrLang"><option value="spa" selected>Español</option><option value="spa+eng">Español + inglés</option><option value="spa+eng+fra+deu">Español, inglés, francés y alemán</option><option value="chi_sim+eng">中文 · Chino simplificado (+ inglés)</option><option value="chi_tra+eng">中文 · Chino tradicional (+ inglés)</option></select></div>
  <div style="max-width:440px"><label for="ocrRot" data-tip="rot">Giro de la imagen</label>
  <select id="ocrRot"><option value="0">Sin girar</option><option value="90">Girar 90° a la derecha</option><option value="180">Girar 180°</option><option value="270">Girar 90° a la izquierda</option></select></div>
  <button class="s" data-tip="scan" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
- <button class="s" data-tip="scan" onclick="$('imgFile').click()">Elegir imagen existente…</button>
- <input type="file" id="camFile" accept="image/*" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
- <input type="file" id="imgFile" accept="image/*" hidden onchange="scanPick(this)" aria-label="Imagen del documento">
+ <button class="s" data-tip="scan" onclick="$('imgFile').click()">Elegir imagen o PDF…</button>
+ <input type="file" id="camFile" accept="image/*,application/pdf" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
+ <input type="file" id="imgFile" accept="image/*,application/pdf" hidden onchange="scanPick(this)" aria-label="Imagen del documento">
  <div id="ocrst" role="status" aria-live="polite"></div>
  <div id="ocrres"></div>
 </fieldset>
@@ -194,7 +194,7 @@ const logH=(h,c)=>{const p=document.createElement('div');if(c)p.className=c;p.in
 /* ---------- Ayudas emergentes (aparecen solo al pasar el puntero o al enfocar) ---------- */
 const TIPS={
  busca:'<b>Búsqueda de datos faltantes (opcional).</b> Mira primero tu catálogo y, si hace falta, consulta VIES (Comisión Europea), GLEIF y OpenStreetMap según lo que ya hayas rellenado: NIF/CIF, nombre o dirección. Si escribes la web de la empresa en el nombre, lee su aviso legal (a través de r.jina.ai, que solo recibe la dirección web). Solo se consulta al pulsar y solo con datos de empresas, nunca de personas físicas. Lo que encuentre aparece en <b>azul</b> y no se puede generar el documento hasta que lo confirmes o lo descartes.',
- scan:'Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo leído queda en <b>amarillo</b> para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (varios MB). Reconoce español, inglés, francés, alemán y chino (elige el idioma). No se leen datos del conductor.',
+ scan:'Fotografía el albarán, CMR o documento de transporte (bien iluminado, de frente y sin reflejos) y la app intentará rellenar los datos del formulario. Lo leído queda en <b>amarillo</b> para que lo revises; lo que no encuentre lo completas tú. La lectura se hace en tu dispositivo: la imagen no se sube a ningún sitio. La primera vez descarga el motor de lectura (unos 8 MB) y después queda guardado en el equipo. También admite un PDF: si el PDF tiene texto se lee directamente, sin OCR. Reconoce español, inglés, francés, alemán y chino (elige el idioma). No se leen datos del conductor.',
  rot:'Úsalo si el texto sale de lado o al revés.',
  adr:'Solo se aplica si alguna línea está marcada como mercancía peligrosa. La herramienta imprime los datos que le indicas (nº ONU, designación, peligro, grupo de embalaje, código de túnel, bultos, cantidad, expedidor y destinatario con dirección), pero <b>no decide</b> si algo procede ni resuelve todos los supuestos del ADR. No cubre, entre otros: embalajes vacíos sin limpiar, tramos marítimos o aéreos, exigencias por clase o disposición especial, ni el grado de llenado de cisternas (RD 97/2014, art. 43: se indica en % y no aplica a gases de la clase 2). Revisa el resultado con tu consejero de seguridad ADR.',
  adr_ex:'Se imprime la cantidad total y el valor calculado por categoría. Usa kg de masa neta para sólidos, litros para líquidos y kg de masa bruta para objetos (consulta el 1.1.3.6.3 para el resto). Exige categoría de transporte en todas las líneas ADR, máximo 1000 puntos y no admite categoría 0. El cálculo es orientativo y no decide la exención.',
@@ -726,11 +726,31 @@ async function verify(url,el){
  const b=document.createElement('button');b.className='s';b.textContent='Reintentar verificación';b.onclick=()=>verify(url,el);el.appendChild(b);}
 
 /* ---------- Escaneo de albarán / CMR con la cámara (OCR en el navegador) ---------- */
-const TESS={lib:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',lang:'spa+eng+fra+deu',langPath:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
-let tessP=null,ocrUndo=null,OCRD=[];
+const TESS={lib:'tesseract.min.js',worker:'worker.min.js',core:'tesseract-core-simd.wasm.js',lang:'spa',langPath:'tessdata',langPathCdn:'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'};
+let tessP=null,ocrWk=null,ocrWkLang='',ocrUndo=null,OCRD=[];
 function loadTess(){if(window.Tesseract)return Promise.resolve();
- if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS.lib;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('No se pudo cargar el motor de lectura (sin conexión o bloqueado).'));};document.head.appendChild(s);});
+ if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=TESS.lib;s.onload=res;s.onerror=()=>{tessP=null;rej(new Error('No se pudo cargar el motor de lectura.'));};document.head.appendChild(s);});
  return tessP;}
+async function ocrWorker(lang,say){await loadTess();
+ if(ocrWk&&ocrWkLang===lang)return ocrWk;
+ if(ocrWk){try{await ocrWk.terminate();}catch(e){}ocrWk=null;ocrWkLang='';}
+ const langPath=lang==='spa'?TESS.langPath:TESS.langPathCdn;
+ ocrWk=await Tesseract.createWorker(lang,1,{workerPath:TESS.worker,corePath:TESS.core,langPath,
+  logger:m=>{if(m.status&&say)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
+ ocrWkLang=lang;return ocrWk;}
+async function loadPdfLib(){if(window.pdfjsLib)return window.pdfjsLib;
+ await new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar el lector de PDF.'));document.head.appendChild(s);});
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';return window.pdfjsLib;}
+async function pdfPage(file){
+ const lib=await loadPdfLib();const buf=await file.arrayBuffer();
+ const doc=await lib.getDocument({data:buf}).promise;const page=await doc.getPage(1);
+ const tc=await page.getTextContent();
+ const txt=tc.items.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim();
+ if(txt.length>200)return {texto:txt,cv:null,paginas:doc.numPages};
+ const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');
+ cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+ return {texto:'',cv,paginas:doc.numPages};}
 function prepImage(file,rot){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const big=Math.max(im.width,im.height),k=big<1600?1600/big:Math.min(1,2200/big);
   let cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
@@ -983,12 +1003,19 @@ function ocrRevert(){if(!ocrUndo)return;
 async function scanPick(inp){
  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  const say=t=>{$('ocrst').textContent=t;};$('ocrres').innerHTML='';
- try{say('Preparando la imagen…');const cv=await prepImage(f,parseInt($('ocrRot').value,10)||0);
+ try{
+  const esPdf=/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+  let cv=null,textoPdf='';
+  if(esPdf){say('Abriendo el PDF…');const p=await pdfPage(f);cv=p.cv;textoPdf=p.texto;}
+  if(textoPdf){say('PDF leído ('+1+' página). Revisa los datos marcados en amarillo.');
+   applyOcr(textoPdf,[],{boxes:false,conf:100,h:0,v:0});return;}
+  if(!cv){say('Preparando la imagen…');cv=await prepImage(f,parseInt($('ocrRot').value,10)||0);}
   say('Buscando recuadros…');const rules=detectRules(grayOf(cv),cv.width,cv.height),boxes=rules.h.length>=3&&rules.v.length>=2;
-  say('Cargando el motor de lectura (la primera vez descarga varios MB)…');await loadTess();
-  const wk=await Tesseract.createWorker(($('ocrLang')&&$('ocrLang').value)||TESS.lang,1,{langPath:TESS.langPath,logger:m=>{if(m.status)say(m.status+(m.progress?' '+Math.round(m.progress*100)+' %':''));}});
+  say('Preparando el motor de lectura…');
+  const lang=($('ocrLang')&&$('ocrLang').value)||TESS.lang;
+  const wk=await ocrWorker(lang,say);
   try{await wk.setParameters({tessedit_pageseg_mode:boxes?'11':'3',preserve_interword_spaces:'1'});}catch(e){}
-  say('Leyendo el documento…');const r=await wk.recognize(cv,{},{blocks:true,text:true});await wk.terminate();
+  say('Leyendo el documento…');const r=await wk.recognize(cv,{},{blocks:true,text:true});
   const words=collectWords(r.data),lay=layoutText(words,rules),raw=(r.data&&r.data.text)||'';
   const text=lay.text&&lay.text.length>20?lay.text:raw,conf=words.length?words.reduce((s,x)=>s+x.c,0)/words.length:((r.data&&r.data.confidence)||0);
   say('Lectura terminada. Revisa los datos marcados en amarillo.');applyOcr(text,lay.low,{boxes,conf,h:rules.h.length,v:rules.v.length});
