@@ -803,7 +803,7 @@ function parseDocText(text,opts){
   let k=0;for(const t of s.split(/\s+/)){if(++k>6)break;const c=t.replace(/[,;:]+$/,'');if(tokOk(c))return c;}return '';};
  for(let i=0;i<L.length;i++){const mm=L[i].match(REFRE);if(!mm)continue;let v=refFrom(L[i].slice(mm.index+mm[0].length));
   if(!v&&i+1<L.length&&!LABELRE.test(L[i+1]))v=refFrom(L[i+1]);
-  if(i+1<L.length){const rest=L[i].slice(mm.index+mm[0].length).trim();
+  if(i+1<L.length){const rest=L[i].slice(mm.index+mm[0].length).replace(/^[\s:.\-–#]*(?:(?:n[ºo°]\.?|nr\.?|num(?:ero)?\.?|no\.?)(?![A-Za-zÀ-ÿ]))?[\s:.\-–#]*/i,'').trim();
    const two=rest.match(/^((?:19|20)\d{2})\s*[\/\-.]\s*([A-Z]{1,3})\s*$/i);
    const nx=(L[i+1].match(/^[A-Z]?\d{3,8}\b/)||[])[0];
    if(two&&nx)v=two[1]+'/'+two[2].toUpperCase()+' '+nx;
