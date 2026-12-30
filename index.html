@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="20261230-1746">
+<meta name="app-version" content="20261230-1752">
 <meta name="theme-color" content="#0A1F44">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
@@ -791,8 +791,23 @@ const ORI=new RegExp(SRC.ori,'i'),DST=new RegExp(SRC.dst,'i');
 const LBLALL=[SRC.ori,SRC.dst,SRC.ref,SRC.t,SRC.c,SRC.r,SRC.peso,SRC.fecha,SRC.desc,SRC.mat,SRC.dom,SRC.nif].join('|');
 const LABELRE=new RegExp('^[^A-Za-z0-9À-ÿ\\u3400-\\u9fff]*((?:'+LBLALL+')(?![A-Za-zÀ-ÿ])(?:\\s*(?:n[ºo°]\\.?|nr\\.?|num\\.?|no\\.?)(?![A-Za-zÀ-ÿ]))?)\\s*[:\\-–]?\\s*(.*)$','i');
 const LBLRE=/^(?:transportista(?: efectivo)?|cargador(?: contractual)?|remitente|expedidor|destinatario|consignatario|porteador|nombre|raz[oó]n social|empresa|cliente|sender|shipper|consignor|consignee|carrier|name|company|exp[eé]diteur|destinataire|transporteur|chargeur|absender|empf[aä]nger|frachtf[uü]hrer|firma|发货人|托运人|发件人|收货人|收件人|承运人|承运商)\s*(?:\([^)]*\))?\s*[:\-]?\s*/i;
-function cleanName(s){const t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
+function cleanName(s){let t=String(s).replace(/\b(?:N\.?I\.?F\.?|C\.?I\.?F\.?|VAT|TVA|USt-?IdNr\.?|UID)\b\s*[:\-]?/ig,' ').replace(/[|_]+/g,' ').replace(/\s+/g,' ').trim().replace(LBLRE,'').replace(/[:\-,;\s]+$/,'').trim();
+ t=t.replace(TRAIL_LABEL,'').replace(/[\s.,;:\-]+$/,'').trim();
  return /[A-Za-zÀ-ÿ\u3400-\u9fff]{2}/.test(t)&&t.length>=2?t.slice(0,120):'';}
+const GENERIC_NAME=/^(?:agencia|agencias|agencia de transportes|transporte|transportes|transportista|cargador|cliente|proveedor|remitente|destinatario|empresa|nombre|raz[oó]n social|firma|sello|fecha|total|observaciones|domicilio|direcci[oó]n|contacto|pedido|albar[aá]n|albaran|factura|conductor)$/i;
+const TRAIL_LABEL=/[\s,:;\-]+(?:transportista(?: efectivo)?|cargador(?: contractual)?|cliente|proveedor|remitente|destinatario|consignatario|porteador|agencia)\s*:?\s*$/i;
+function looksAddrName(v){const s=String(v||'').trim();if(!s)return true;
+ if(ADDR.test(s))return true;
+ if(/^(?:c\/|c\.|cr\b|ctra|pol\.|pol[ií]gono|calle|avda|av\.|avenida|plaza|paseo|camino|nave|carretera|ronda|traves[ií]a|urb\.|urbanizaci[oó]n)\b/i.test(s))return true;
+ if(/\b\d{5}\b/.test(s))return true;
+ if(/\d/.test(s)&&/\b(?:nave|pol[ií]gono|s\/n|bajo|planta|piso)\b/i.test(s))return true;
+ return false;}
+function validName(v){let s=String(v||'').replace(TRAIL_LABEL,'').replace(/[\s.,;:\-]+$/,'').trim();
+ if(s.length<2)return '';
+ if(looksAddrName(s))return '';
+ if(GENERIC_NAME.test(s))return '';
+ if((s.match(/[A-Za-zÀ-ÿ\u3400-\u9fff]/g)||[]).length<2)return '';
+ return s;}
 const CONFUS={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',G:'6',Z:'2',T:'7',J:'3'};
 const CONFUS_REV={'0':'O','1':'I','5':'S','8':'B','6':'G','2':'Z','7':'T','3':'J'};
 function fixNif(v){const s0=nrm(v);
@@ -829,10 +844,10 @@ function parseDocText(text,opts){
   const nameOf=idx=>{const cands=[];const pre=cleanName(ln.slice(0,idx));if(pre)cands.push(pre);
    for(let k=1;k<=3;k++){if(i-k<0)break;if(SKIP.test(L[i-k]))continue;if(/\b(?:n\.?i\.?f\.?|c\.?i\.?f\.?|vat)\b/i.test(L[i-k]))continue;const c2=cleanName(L[i-k]);if(c2&&cands.indexOf(c2)<0)cands.push(c2);}
    const post=cleanName(ln.slice(idx));if(post&&cands.indexOf(post)<0)cands.push(post);
-   const corp=cands.find(x=>/(?:s\.?l\.?u?|s\.?a\.?u?|s\.?coop|sociedad|gmbh|\bltd\b|\bllc\b|\binc\b)/i.test(x));
+   const ok=cands.map(validName).filter(Boolean);
+   const corp=ok.find(x=>/(?:s\.?l\.?u?|s\.?a\.?u?|s\.?coop|sociedad|gmbh|\bltd\b|\bllc\b|\binc\b)/i.test(x));
    if(corp)return corp;
-   const good=cands.find(x=>!looksAddr(x));
-   return good||cands[0]||'';};
+   return ok[0]||'';};
   const add=(rec,role)=>{if(isLow(ln)){doubts.push({t:'nif',nif:rec.nif,name:rec.name,why:'lectura poco nítida'});return;}if(role&&!found[role])found[role]=rec;else unas.push(rec);};
   let m,any=false;NIFRE.lastIndex=0;
   while((m=NIFRE.exec(ln))){let v=m[1],fixed=false;
@@ -843,16 +858,18 @@ function parseDocText(text,opts){
  else ['c','t','r'].forEach(r=>{if(!found[r]&&unas.length){found[r]=unas.shift();found[r].guess=true;}});
  ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
   for(const ln of L){if(SKIP.test(ln))continue;const x=ln.match(new RegExp('^(?:'+re.source+')[^:]{0,30}:\\s*(.{2,})$','i'));
-   if(x){const n=cleanName(x[1]);if(n){if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:L.indexOf(ln)};break;}}}});
+   if(x){const n=validName(cleanName(x[1]));if(n){if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:L.indexOf(ln)};break;}}}});
  // Si el CIF no se ha leído, al menos el nombre: etiqueta sola y nombre en la línea siguiente.
  ROLE.forEach(([r,re])=>{if(found[r]&&found[r].name)return;
   for(let k=0;k<L.length;k++){if(SKIP.test(L[k]))continue;
    const lab=L[k].match(new RegExp('^(?:'+re.source+')\\s*(?:\\([^)]*\\))?\\s*[:\\-]?\\s*(.*)$','i'));
    if(!lab)continue;
-   let n=cleanName(lab[1]||'');
-   if(!n&&k+1<L.length)n=cleanName(L[k+1]);
-   if(!n&&k+2<L.length)n=cleanName(L[k+2]);
-   if(!n)continue;
+   let raw=cleanName(lab[1]||'');
+   if(!raw&&k+1<L.length)raw=cleanName(L[k+1]);
+   if(!raw&&k+2<L.length)raw=cleanName(L[k+2]);
+   if(!raw)continue;
+   const n=validName(raw);
+   if(!n){if(GENERIC_NAME.test(String(raw).replace(/[.,;:]+$/,'')))doubts.push({t:'nombre',v:String(raw).slice(0,40),why:'solo pone una palabra genérica, no una empresa'});continue;}
    if(found[r])found[r].name=n;else found[r]={nif:'',name:n,i:k};
    break;}});
  if(!found.c&&unas.length){const minI=Math.min(...['t','r'].map(k=>found[k]&&found[k].i!=null?found[k].i:99));
@@ -861,9 +878,12 @@ function parseDocText(text,opts){
  if(found.c){const i=found.c.i;for(let k=i;k<=Math.min(L.length-1,i+3);k++){if(ADDR.test(L[k])){found.c.dir=L[k].replace(/^.*?(?:domicilio|direcci[oó]n|address|adresse|anschrift|地址)\s*[:\-]?\s*/i,'').trim();break;}}}
  ['c','t','r'].forEach(g=>{const f=found[g];if(!f||!f.name)return;
   if(!(ADDR.test(f.name)||/^(?:c\/|calle|avda|av\.|avenida|pol[ií]gono|pol\.|ctra|carretera|plaza|paseo|camino|nave)\b/i.test(f.name)))return;
+  let fixed='';
   for(let k=1;k<=4;k++){const j=(f.i||0)-k;if(j<0)break;const c2=cleanName(L[j]);
    if(!c2||/\b(?:n\.?i\.?f\.?|c\.?i\.?f\.?|vat)\b/i.test(L[j]))continue;
-   if(ADDR.test(c2))continue;f.name=c2;break;}});
+   if(looksAddrName(c2))continue;const v2=validName(c2);if(!v2)continue;fixed=v2;break;}
+  f.name=fixed;});
+ ['c','t','r'].forEach(g=>{const f=found[g];if(f&&f.name&&!validName(f.name))f.name='';});
  R.nif=found;
  const T=L.join('\n'),PR=/\bR\s?-?\s?(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/;
  let m=T.match(PR);if(m)R.rem='R'+m[1]+' '+m[2];
@@ -879,9 +899,20 @@ function parseDocText(text,opts){
  if(w==null)for(const ln of L){const x=ln.match(WR);if(x){w=parseNum(x[1]);wl=ln;break;}}
  if(w>0){if(isLow(wl))doubts.push({t:'peso',v:w+' kg',why:'lectura poco nítida'});else if(w>44000||w<1)doubts.push({t:'peso',v:w+' kg',why:'peso poco plausible'});else R.peso=w;}
  const BR=/(?<![\w-])(\d{1,4})\s*(palets?|pal[eé]s?|pallets?|palettes?|paletten|cajas?|bultos?|sacos?|bidones?|rollos?|big\s?bags?|packages?|pieces?|cartons?|colis|kartons?|kisten?|packst[uü]cke|sacks?|drums?|f[uü]sser|f[uü]ts?|rolls?|rouleaux?|托盘|箱|件|桶|卷)(?![A-Za-z])/i;
- for(const ln of L){const x=ln.match(BR);if(x){if(isLow(ln)){doubts.push({t:'bultos',v:x[0],why:'lectura poco nítida'});break;}R.bul=x[1];R.tb=tbOf(x[2]);break;}}
+ const TOTB=/(?:total|totales|n[ºo°]\s*(?:total\s*)?(?:de\s*)?bultos|total\s*(?:de\s*)?paquetes)\D{0,12}(\d{1,4})/i;
+ let bulTot=null,bulFirst=null;
+ for(const ln of L){const x=ln.match(BR);if(!x)continue;
+  if(isLow(ln)){doubts.push({t:'bultos',v:x[0],why:'lectura poco nítida'});bulFirst=null;break;}
+  if(!bulFirst){bulFirst={n:x[1],tb:tbOf(x[2])};}
+  const t2=ln.match(TOTB);if(t2){bulTot={n:t2[1],tb:tbOf(x[2])};}}
+ const bb=bulTot||bulFirst;if(bb){R.bul=bb.n;R.tb=bb.tb;}
  const DESC=new RegExp('^(?:'+SRC.desc+')\\s*[:\\-]\\s*(.{3,})$','i');
- for(const ln of L){const x=ln.match(DESC);if(x){if(isLow(ln))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});else R.desc=x[1].trim().slice(0,200);break;}}
+ const descOk=v=>{const s=String(v||'').trim();
+  if((s.match(/[A-Za-zÀ-ÿ]/g)||[]).length<6)return false;
+  if(/^(?:presentaci[oó]n|unid(?:ades)?|precio|cantidad|importe|bultos|descripci[oó]n|referencia|c[oó]digo|total)$/i.test(s))return false;
+  if(/^[A-Z]{1,3}\d*$/.test(s))return false;
+  return true;};
+ for(const ln of L){const x=ln.match(DESC);if(x){if(isLow(ln))doubts.push({t:'descripción',v:x[1].slice(0,60),why:'lectura poco nítida'});else if(descOk(x[1]))R.desc=x[1].trim().slice(0,200);break;}}
  if(!R.desc){const hi=L.findIndex(ln=>new RegExp('(?:'+SRC.desc+')','i').test(ln));
   if(hi>=0){for(let k=hi+1;k<Math.min(L.length,hi+10);k++){const ln=L[k];if(/\b\d{5,}\b/.test(ln))continue;
    const wd=ln.replace(/[^A-Za-zÀ-ÿ ]/g,' ').trim().split(/\s+/).filter(x=>x.length>2);
