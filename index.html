@@ -68,6 +68,10 @@
   button{padding:12px 20px}
  }
  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+ body.noauth main > *:not(#login){display:none}
+ #sesbar{margin:.6rem 0 0;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;font-size:.92rem}
+ #ulist{margin:.4rem 0}
+ #ulist .u{display:flex;gap:.5rem;align-items:center;padding:.2rem 0;font-size:.9rem;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -77,6 +81,19 @@
  <div class="hnote">Resolución de 5/6/2026 (BOE-A-2026-12784) · Numeración AAAAMMDD-XXX con reserva previa · QR automático · Guardado en tu servicio de Cloudflare y verificación del enlace · Generar y subir antes del inicio del servicio · Conservar al menos un año · * = obligatorio</div>
 </div></header>
 <main>
+<div id="sesbar" hidden></div>
+<section id="login" hidden>
+ <fieldset><legend>Entrar</legend>
+  <p class="note">El formulario se abre con un usuario y su contraseña. Si no tienes, pídeselo al administrador.</p>
+  <div class="g">
+   <div><label for="l_user">Usuario</label><input id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+   <div><label for="l_pass">Contraseña</label><input id="l_pass" type="password" autocomplete="current-password"></div>
+  </div>
+  <label><input type="checkbox" id="l_rem" checked> Recordar la sesión en este equipo</label>
+  <button onclick="doLogin()">Entrar</button>
+  <p id="l_msg" role="status"></p>
+ </fieldset>
+</section>
 <div id="sri" class="note" role="status" hidden></div>
 
 
@@ -128,13 +145,13 @@
 <button class="s" onclick="run(false)">Vista previa (no sube, no válida)</button>
 <div id="log" role="status" aria-live="polite"></div>
 
-<fieldset><legend>Ajustes protegidos</legend>
+<fieldset id="prot"><legend>Ajustes protegidos</legend>
  <p id="lockst" role="status">Ajustes bloqueados con sus valores por defecto.</p>
  <label for="adm">Contraseña de ajustes</label><input id="adm" type="password" autocomplete="off">
  <button data-tip="lock" onclick="unlockSettings()">Desbloquear ajustes</button><button class="s" onclick="setLock(true)">Bloquear</button>
 </fieldset>
 
-<fieldset><legend>Servicio y clave</legend>
+<fieldset id="setsec"><legend>Servicio y clave</legend>
 <details><summary>Configuración del servicio</summary>
  <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de datos y PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
  <label for="g_pdfkey" data-tip="pdfkey">Clave del servicio</label>
@@ -149,6 +166,22 @@
  <button class="s" onclick="syncNow()">Sincronizar ahora</button>
  <button class="s" onclick="cloudClear()">Vaciar catálogo en la nube</button>
 </details></fieldset>
+
+<fieldset id="usuarios" hidden><legend>Usuarios</legend>
+ <p class="note">Solo el administrador. Los usuarios pueden generar DeCAs: no ven esta configuración, no cambian contraseñas y no pueden borrar documentos.</p>
+ <div id="ulist"></div>
+ <div class="g">
+  <div><label for="u_new">Usuario nuevo</label><input id="u_new" autocomplete="off" placeholder="user04" autocapitalize="none" spellcheck="false"></div>
+  <div><label for="u_role">Tipo</label><select id="u_role"><option value="usuario">usuario</option><option value="admin">administrador</option></select></div>
+  <div><label for="u_pass">Contraseña</label><input id="u_pass" type="password" autocomplete="new-password"></div>
+ </div>
+ <button class="s" onclick="crearUsuarioUI()">Crear usuario</button>
+ <div class="g">
+  <div><label for="u_chg">Cambiar contraseña de</label><input id="u_chg" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="user01"></div>
+  <div><label for="u_chgp">Contraseña nueva</label><input id="u_chgp" type="password" autocomplete="new-password"></div>
+ </div>
+ <button class="s" onclick="cambiarClaveUI()">Cambiar contraseña</button>
+</fieldset>
 </main>
 <div id="tip" role="tooltip" hidden></div>
 
@@ -284,7 +317,7 @@ function mergeInto(A,B){
   Object.entries(m).forEach(([n,o])=>{if(BADK.has(n)||!o||typeof o!=='object')return;const clean={};Object.entries(o).forEach(([k,v])=>{if(typeof v==='string'&&!BADK.has(k))clean[k]=v;});A.prof[g][n]={...clean,...(A.prof[g][n]||{})};});});}
 async function api(c,path,opt){
  opt=opt||{};
- const init={method:opt.method||'GET',headers:{'Authorization':'Bearer '+c.pdfkey}};
+ const init={method:opt.method||'GET',headers:{'Authorization':'Bearer '+authToken()}};
  if(opt.cache)init.cache=opt.cache;
  if(opt.body!==undefined){init.headers['Content-Type']='application/json';init.body=typeof opt.body==='string'?opt.body:JSON.stringify(opt.body);}
  return fetch(c.srv+path,init);}
@@ -312,8 +345,8 @@ async function push(){
   if(r.status===401)throw new Error('La clave del servicio no es válida (HTTP 401).');
   throw apiErr(r,'No se pudo guardar el catálogo');}
  throw new Error('Conflicto al guardar el catálogo; reintenta.');}
-function startSync(){if($('sync_on').checked&&$('g_pdfkey').value.trim())pull().then(()=>log('Catálogo sincronizado al iniciar.','ok')).catch(e=>log(e.message,'er'));}
-async function syncNow(){$('log').innerHTML='';try{if(!$('sync_on').checked)throw new Error('La sincronización está desactivada (ajuste protegido).');await pull();await push();log('Catálogo sincronizado.','ok');}catch(e){log(e.message,'er');}}
+function startSync(){if($('sync_on').checked&&authToken())pull().then(()=>log('Catálogo sincronizado al iniciar.','ok')).catch(e=>log(e.message,'er'));}
+async function syncNow(){$('log').innerHTML='';try{if(!$('sync_on').checked)throw new Error('La sincronización está desactivada (ajuste protegido).');await pull();if(esAdmin()){await push();log('Catálogo sincronizado.','ok');}else{log('Catálogo actualizado (los usuarios solo lo leen).','ok');}}catch(e){log(e.message,'er');}}
 async function cloudClear(){$('log').innerHTML='';try{if(!confirm('¿Borrar el catálogo guardado en la nube?'))return;await pull();
  const c=cfg();
  if(cldSha){const r=await api(c,'/api/catalogo',{method:'DELETE',body:{sha:cldSha}});if(!r.ok)throw apiErr(r,'No se pudo borrar');}
@@ -330,7 +363,111 @@ function persistPdfKey(){const k=$('g_pdfkey').value.trim();
  else if(k&&$('g_pdfrem').checked){sess.set('deca_pdfkey',k);store.del('deca_pdfkey');}
  else{store.del('deca_pdfkey');sess.del('deca_pdfkey');}}
 $('g_pdfkey').addEventListener('change',()=>{persistPdfKey();startSync();});
-if($('g_pdfkey').value.trim())startSync();
+
+/* ---------- Sesión de usuario ---------- */
+const SESK='deca_ses';
+let SES=null;
+function sesLeer(){try{const a=store.get(SESK)||sess.get(SESK);return a?JSON.parse(a):null;}catch(e){return null;}}
+function sesGuardar(rec){SES=rec||null;if(!rec){store.del(SESK);sess.del(SESK);return;}
+ const j=JSON.stringify(rec);(rec.recordar?store:sess).set(SESK,j);}
+function authToken(){return SES&&SES.token?SES.token:$('g_pdfkey').value.trim();}
+const esAdmin=()=>!SES||SES.rol==='admin';
+
+async function doLogin(){
+ const c=cfg(),u=$('l_user').value.trim(),p=$('l_pass').value;$('l_msg').textContent='';
+ if(!u||!p){$('l_msg').textContent='Escribe usuario y contraseña.';return;}
+ try{
+  const r=await fetch(c.srv+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({usuario:u,clave:p,recordar:$('l_rem').checked})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429){$('l_msg').textContent='Demasiados intentos seguidos. Espera un cuarto de hora.';return;}
+  if(!r.ok||!j.token){$('l_msg').textContent='Usuario o contraseña incorrectos.';return;}
+  sesGuardar({token:j.token,usuario:j.usuario,rol:j.rol,recordar:$('l_rem').checked});
+  $('l_pass').value='';$('l_msg').textContent='';
+  aplicarSesion();
+ }catch(e){$('l_msg').textContent='No se pudo conectar con el servicio ('+e.message+').';}}
+
+async function salir(){
+ try{const c=cfg();if(SES&&SES.token)await fetch(c.srv+'/api/logout',{method:'POST',headers:{'Authorization':'Bearer '+SES.token}});}catch(e){}
+ sesGuardar(null);aplicarSesion();}
+
+async function arrancar(){
+ const g=sesLeer();
+ if(g&&g.token){
+  try{const r=await api(cfg(),'/api/sesion',{cache:'no-store'});
+   if(r.ok){const j=await r.json();sesGuardar({...g,...j,token:g.token,recordar:g.recordar});}
+   else sesGuardar(null);}
+  catch(e){SES=g;}
+ }else if($('g_pdfkey').value.trim()){
+  SES={token:'',usuario:'clave del servicio',rol:'admin',via:'clave'};
+ }
+ aplicarSesion();}
+
+function aplicarSesion(){
+ const bar=$('sesbar'),admin=!SES||SES.rol==='admin';
+ if(SES){
+  document.body.classList.remove('noauth');$('login').hidden=true;bar.hidden=false;
+  bar.innerHTML='Sesión: <b>'+esc(SES.usuario)+'</b> — '+(admin?'administrador':'usuario')+' ';
+  const b=document.createElement('button');b.className='s';b.type='button';b.textContent='Salir';b.onclick=salir;bar.appendChild(b);
+  $('setsec').hidden=!admin;$('prot').hidden=!admin;$('usuarios').hidden=!admin;
+  setLock(!admin);
+  if(admin)cargarUsuarios();
+  startSync();
+ }else{
+  document.body.classList.add('noauth');bar.hidden=true;$('login').hidden=false;
+  setLock(true);
+  const f=$('l_user');if(f)f.focus();
+ }}
+
+async function cargarUsuarios(){
+ const box=$('ulist');box.textContent='Cargando…';
+ try{const r=await api(cfg(),'/api/usuarios',{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();box.innerHTML='';
+  const us=j.usuarios||[];
+  if(!us.length)box.textContent='Todavía no hay usuarios.';
+  us.forEach(u=>{
+   const d=document.createElement('div');d.className='u';
+   const t=document.createElement('span');t.textContent=u.usuario+' ('+(u.rol==='admin'?'administrador':'usuario')+')';d.appendChild(t);
+   const p1=document.createElement('button');p1.className='s';p1.type='button';p1.textContent='Cambiar contraseña';
+   p1.onclick=()=>{$('u_chg').value=u.usuario;$('u_chgp').focus();};d.appendChild(p1);
+   const p2=document.createElement('button');p2.className='s';p2.type='button';p2.textContent='Borrar';
+   p2.onclick=()=>borrarUsuarioUI(u.usuario);d.appendChild(p2);
+   box.appendChild(d);});
+ }catch(e){box.textContent='No se pudo leer la lista de usuarios: '+e.message;}}
+
+async function crearUsuarioUI(){
+ const u=$('u_new').value.trim(),p=$('u_pass').value,rol=$('u_role').value;
+ if(!u||!p){log('Escribe el usuario y la contraseña del usuario nuevo.','er');return;}
+ try{const r=await api(cfg(),'/api/usuarios',{method:'POST',body:{usuario:u,clave:p,rol}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===409)throw new Error('Ese usuario ya existe.');
+  if(r.status===400)throw new Error(j.error==='clave_corta'?'La contraseña debe tener al menos 8 caracteres.':'Usuario no válido: de 3 a 32 caracteres, letras, números, punto, guion o guion bajo.');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  $('u_new').value='';$('u_pass').value='';
+  log('Usuario '+u+' creado.','ok');cargarUsuarios();
+ }catch(e){log('No se pudo crear el usuario: '+e.message,'er');}}
+
+async function cambiarClaveUI(){
+ const u=$('u_chg').value.trim(),p=$('u_chgp').value;
+ if(!u||!p){log('Indica el usuario y su contraseña nueva.','er');return;}
+ try{const r=await api(cfg(),'/api/usuarios/clave',{method:'POST',body:{usuario:u,clave:p}});
+  if(r.status===404)throw new Error('Ese usuario no existe.');
+  if(r.status===400)throw new Error('La contraseña debe tener al menos 8 caracteres.');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  $('u_chgp').value='';log('Contraseña de '+u+' cambiada.','ok');
+ }catch(e){log('No se pudo cambiar la contraseña: '+e.message,'er');}}
+
+async function borrarUsuarioUI(u){
+ if(!confirm('¿Borrar el usuario '+u+'?'))return;
+ try{const r=await api(cfg(),'/api/usuarios/'+encodeURIComponent(u),{method:'DELETE'});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===403&&j.error==='ultimo_admin')throw new Error('No se puede borrar el último administrador.');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  log('Usuario '+u+' borrado.','ok');cargarUsuarios();
+ }catch(e){log('No se pudo borrar: '+e.message,'er');}}
+
+arrancar();
 
 /* ---------- Líneas de mercancía ---------- */
 let lineN=0;
@@ -1071,7 +1208,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.
 
 /* ---------- Recordar tras generar ---------- */
 async function remember(){
- if($('sync_on').checked){
+ if($('sync_on').checked&&esAdmin()){
   try{if(!pulled)await pull();writeStore(CLD);cacheCld();await push();log('Catálogo sincronizado (solo datos no personales).','ok');}
   catch(e){log('No se pudo sincronizar el catálogo: '+e.message,'er');}}
  dlAll();}
