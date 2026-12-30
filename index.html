@@ -745,7 +745,12 @@ async function pdfPage(file){
  const lib=await loadPdfLib();const buf=await file.arrayBuffer();
  const doc=await lib.getDocument({data:buf}).promise;const page=await doc.getPage(1);
  const tc=await page.getTextContent();
- const txt=tc.items.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim();
+ const rows=new Map();
+ for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]);
+  if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it);}
+ const txt=[...rows.entries()].sort((a,b)=>b[0]-a[0])
+  .map(([y,arr])=>arr.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ').replace(/\s+/g,' ').trim())
+  .filter(Boolean).join('\n');
  if(txt.length>200)return {texto:txt,cv:null,paginas:doc.numPages};
  const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');
  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
