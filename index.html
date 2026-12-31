@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="20261231-1235">
+<meta name="app-version" content="20261231-1700">
 <meta name="theme-color" content="#0A1F44">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://deca-pdf.pages.dev https://*.github.io https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; script-src-attr 'none'; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' data: https://deca-pdf.pages.dev https://cdn.jsdelivr.net https://ec.europa.eu https://nominatim.openstreetmap.org https://api.gleif.org https://r.jina.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Generador de DeCA y documento de transporte</title>
 <style>
  :root{--navy:#0A1F44;--navy2:#17356f;--kiwi:#8EE53F;--kiwid:#76c92a;--kiwit:#eaf7c9;--ink:#0f1c3a;--muted:#4f5f80;--line:#d5deee;--bg:#f2f6fc}
@@ -90,11 +90,11 @@
  <fieldset><legend>Entrar</legend>
   <p class="note">El formulario se abre con un usuario y su contraseña. Si no tienes, pídeselo al administrador.</p>
   <div class="g">
-   <div><label for="l_user">Usuario</label><input id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}"></div>
-   <div><label for="l_pass">Contraseña</label><input id="l_pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}"></div>
+   <div><label for="l_user">Usuario</label><input id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false" data-enter="login"></div>
+   <div><label for="l_pass">Contraseña</label><input id="l_pass" type="password" autocomplete="current-password" data-enter="login"></div>
   </div>
   <label><input type="checkbox" id="l_rem" checked> Recordar la sesión en este equipo</label>
-  <button onclick="doLogin()">Entrar</button>
+  <button data-act="login">Entrar</button>
   <p id="l_msg" role="status"></p>
  </fieldset>
 </section>
@@ -107,10 +107,10 @@
  <select id="ocrLang"><option value="spa" selected>Español</option><option value="spa+eng">Español + inglés</option><option value="spa+eng+fra+deu">Español, inglés, francés y alemán</option><option value="chi_sim+eng">中文 · Chino simplificado (+ inglés)</option><option value="chi_tra+eng">中文 · Chino tradicional (+ inglés)</option></select></div>
  <div style="max-width:440px"><label for="ocrRot" data-tip="rot">Giro de la imagen</label>
  <select id="ocrRot"><option value="0">Sin girar</option><option value="90">Girar 90° a la derecha</option><option value="180">Girar 180°</option><option value="270">Girar 90° a la izquierda</option></select></div>
- <button class="s" data-tip="scan" onclick="$('camFile').click()" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
- <button class="s" data-tip="scan" onclick="$('imgFile').click()">Elegir imagen o PDF…</button>
- <input type="file" id="camFile" accept="image/*,application/pdf" capture="environment" hidden onchange="scanPick(this)" aria-label="Foto del documento">
- <input type="file" id="imgFile" accept="image/*,application/pdf" hidden onchange="scanPick(this)" aria-label="Imagen del documento">
+ <button class="s" data-tip="scan" data-act="pick" data-target="camFile" aria-label="Fotografiar documento con la cámara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Fotografiar documento</button>
+ <button class="s" data-tip="scan" data-act="pick" data-target="imgFile">Elegir imagen o PDF…</button>
+ <input type="file" id="camFile" accept="image/*,application/pdf" capture="environment" hidden data-change="scan" aria-label="Foto del documento">
+ <input type="file" id="imgFile" accept="image/*,application/pdf" hidden data-change="scan" aria-label="Imagen del documento">
  <div id="ocrst" role="status" aria-live="polite"></div>
  <div id="ocrres"></div>
 </fieldset>
@@ -124,7 +124,7 @@
 
 <fieldset><legend>Mercancía</legend>
  <div id="lines"></div>
- <button class="s" onclick="addLine()">+ Añadir línea</button>
+ <button class="s" data-act="addline">+ Añadir línea</button>
  <label for="obs">Observaciones (opcional, máx. 900 caracteres)</label><textarea id="obs" rows="2" maxlength="900"></textarea>
 </fieldset>
 
@@ -145,26 +145,26 @@
  <label data-tip="foreign"><input type="checkbox" id="foreign"> Permitir identificadores no españoles</label>
 </fieldset>
 
-<button id="bgo" onclick="run(true)">Generar, subir y verificar</button>
-<button class="s" onclick="run(false)">Vista previa (no sube, no válida)</button>
+<button id="bgo" data-act="run" data-upload="1">Generar, subir y verificar</button>
+<button class="s" data-act="run" data-upload="0">Vista previa (no sube, no válida)</button>
 <div id="log" role="status" aria-live="polite"></div>
 
 <fieldset id="prot"><legend>Ajustes protegidos</legend>
  <p id="lockst" role="status">Ajustes bloqueados con sus valores por defecto.</p>
  <label for="adm">Contraseña de ajustes</label><input id="adm" type="password" autocomplete="off">
- <button data-tip="lock" onclick="unlockSettings()">Desbloquear ajustes</button><button class="s" onclick="setLock(true)">Bloquear</button>
+ <button data-tip="lock" data-act="unlock">Desbloquear ajustes</button><button class="s" data-act="lock">Bloquear</button>
 </fieldset>
 
 <fieldset id="setsec"><legend>Servicio y clave</legend>
 <details><summary>Configuración del servicio</summary>
  <label for="g_pdfsrv" data-tip="pdfsrv">Servicio de datos y PDFs (Cloudflare)</label><input id="g_pdfsrv" value="https://deca-pdf.pages.dev" autocomplete="off">
  <label data-tip="rnd"><input type="checkbox" class="lock" id="g_rnd"> Añadir sufijo aleatorio al nombre del archivo</label>
- <button class="s" onclick="check()">Comprobar la configuración</button>
+ <button class="s" data-act="check">Comprobar la configuración</button>
  <hr>
  <p><b>Catálogo sincronizado entre dispositivos</b></p>
  <label data-tip="sync"><input type="checkbox" class="lock" id="sync_on"> Registrar todo en el catálogo de la nube</label>
- <button class="s" onclick="syncNow()">Sincronizar ahora</button>
- <button class="s" onclick="cloudClear()">Vaciar catálogo en la nube</button>
+ <button class="s" data-act="sync">Sincronizar ahora</button>
+ <button class="s" data-act="cloudclear">Vaciar catálogo en la nube</button>
 </details></fieldset>
 
 <fieldset id="usuarios" hidden><legend>Usuarios</legend>
@@ -175,16 +175,16 @@
   <div><label for="u_role">Tipo</label><select id="u_role"><option value="usuario">usuario</option><option value="admin">administrador</option></select></div>
   <div><label for="u_pass">Contraseña</label><input id="u_pass" type="password" autocomplete="new-password"></div>
  </div>
- <button class="s" onclick="crearUsuarioUI()">Crear usuario</button>
+ <button class="s" data-act="newuser">Crear usuario</button>
  <div class="g">
   <div><label for="u_chg">Cambiar contraseña de</label><input id="u_chg" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="user01"></div>
   <div><label for="u_chgp">Contraseña nueva</label><input id="u_chgp" type="password" autocomplete="new-password"></div>
  </div>
- <button class="s" onclick="cambiarClaveUI()">Cambiar contraseña</button>
+ <button class="s" data-act="chgpass">Cambiar contraseña</button>
 </fieldset>
 </main>
 <div id="tip" role="tooltip" hidden></div>
 
-<script src="app.js?v=20261231-1235"></script>
+<script src="app.js?v=20261231-1700"></script>
 </body>
 </html>
