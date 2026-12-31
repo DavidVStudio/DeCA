@@ -129,6 +129,7 @@ function mergeInto(A,B){
   Object.entries(m).forEach(([n,o])=>{if(BADK.has(n)||!o||typeof o!=='object')return;const clean={};Object.entries(o).forEach(([k,v])=>{if(typeof v==='string'&&!BADK.has(k))clean[k]=v;});A.prof[g][n]={...clean,...(A.prof[g][n]||{})};});});}
 async function api(c,path,opt){
  opt=opt||{};
+ if(!/^https:\/\//i.test(c.srv))throw new Error('La dirección del servicio debe empezar por https://');
  const init={method:opt.method||'GET',headers:{'Authorization':'Bearer '+authToken()}};
  if(opt.cache)init.cache=opt.cache;
  if(opt.body!==undefined){init.headers['Content-Type']='application/json';init.body=typeof opt.body==='string'?opt.body:JSON.stringify(opt.body);}
@@ -182,6 +183,7 @@ const esAdmin=()=>!SES||SES.rol==='admin';
 
 async function doLogin(){
  const c=cfg(),u=$('l_user').value.trim(),p=$('l_pass').value;$('l_msg').textContent='';
+ if(!/^https:\/\//i.test(c.srv)){$('l_msg').textContent='La dirección del servicio debe empezar por https:// (Ajustes → Servicio y clave).';return;}
  if(!u||!p){$('l_msg').textContent='Escribe usuario y contraseña.';return;}
  try{
   const r=await fetch(c.srv+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -283,7 +285,7 @@ function addLine(){const n=++lineN,d=document.createElement('div');d.className='
  '<div><label for="lb_'+n+'">Nº de bultos</label><input id="lb_'+n+'" class="lb" type="number" min="0" step="1"></div>'+
  '<div><label for="lt_'+n+'">Tipo de bulto</label><input id="lt_'+n+'" class="lt" list="dl_tb" maxlength="40" autocomplete="off"></div>'+
  '<div><label for="lp_'+n+'">Peso bruto (kg) *</label><input id="lp_'+n+'" class="lp" type="number" min="0" step="any" required aria-required="true"></div>'+
- '<button class="x" aria-label="Quitar línea de mercancía" onclick="this.closest(\'.lw\').remove()">✕</button></div>'+
+ '<button class="x" data-act="removeline" aria-label="Quitar línea de mercancía">✕</button></div>'+
  '<label data-tip="adr"><input type="checkbox" class="la" id="la_'+n+'"> Mercancía peligrosa (ADR)</label>'+
  '<div class="adr" hidden><div class="g">'+
  '<div><label for="lu_'+n+'">Nº ONU *</label><input id="lu_'+n+'" class="lu" list="dl_un" placeholder="UN1203" maxlength="8" autocomplete="off"></div>'+
@@ -1213,6 +1215,26 @@ async function remember(){
   try{if(!pulled)await pull();writeStore(CLD);cacheCld();await push();log('Catálogo sincronizado (solo datos no personales).','ok');}
   catch(e){log('No se pudo sincronizar el catálogo: '+e.message,'er');}}
  dlAll();}
+
+/* ---------- Acciones de la interfaz (sin manejadores en línea: la CSP no permite 'unsafe-inline') ---------- */
+const ACC={
+ login:()=>doLogin(),
+ pick:t=>{const el=$(t.dataset.target);if(el)el.click();},
+ addline:()=>addLine(),
+ run:t=>run(t.dataset.upload==='1'),
+ unlock:()=>unlockSettings(),
+ lock:()=>setLock(true),
+ check:()=>check(),
+ sync:()=>syncNow(),
+ cloudclear:()=>cloudClear(),
+ newuser:()=>crearUsuarioUI(),
+ chgpass:()=>cambiarClaveUI(),
+ removeline:t=>{const w=t.closest('.lw');if(w)w.remove();}};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;
+ const f=ACC[t.dataset.act];if(!f)return;e.preventDefault();f(t);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target.closest&&e.target.closest('[data-enter]');if(!t)return;
+ e.preventDefault();const f=ACC[t.dataset.enter];if(f)f(t);});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.change==='scan')scanPick(t);});
 
 /* ---------- Flujo principal ---------- */
 async function run(upload){
