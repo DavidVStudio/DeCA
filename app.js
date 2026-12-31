@@ -742,6 +742,22 @@ function parseDocText(text,opts){
   f.name=fixed;});
  ['c','t','r'].forEach(g=>{const f=found[g];if(f&&f.name&&!validName(f.name))f.name='';});
  ['c','t','r'].forEach(g=>{const f=found[g];if(f&&!f.name){if(f.nif)doubts.push({t:'nif',nif:f.nif,name:'',why:'no se sabe de quién es'});delete found[g];}});
+ /* CIF y domicilio del emisor cuando están en el pie: se busca un CIF cuyo nombre cercano coincida con el de la cabecera. */
+ if(found.c&&(!found.c.nif||!found.c.dir)){
+  const isAddrLn=x=>ADDR.test(x)||/^(?:c\/|cr\b|ctra|calle|avda|av\.|avenida|plaza|paseo|camino|pol[ií]gono|pol\.|nave|carretera|ronda|urb\.)/i.test(String(x).trim());
+  const toks=(String(found.c.name||'').toUpperCase().match(/[A-ZÀ-Ý]{4,}/g)||[]);
+  const GENW=/^(SUBMINISTRES|SUMINISTROS|SOCIEDAD|LIMITADA|LABORATORIOS?|COMERCIAL|DISTRIBUCIONES|INDUSTRIAL|INDUSTRIALES|TRANSPORTES?|SERVICIOS?)$/;
+  const key=toks.filter(t=>!GENW.test(t));
+  if(key.length){for(let i=0;i<L.length&&(!found.c.nif||!found.c.dir);i++){
+   const mm2=new RegExp(NIFRE.source).exec(L[i]);if(!mm2)continue;let v2=mm2[1];
+   if(!nifOk(v2)){const fx=fixNif(v2);if(!fx)continue;v2=fx;}
+   if(['c','t','r'].some(g=>found[g]&&found[g].nif===v2))continue;
+   let hit='';
+   for(const j of [i-1,i-2,i-3,i-4,i-5,i-6,i+1,i+2,i+3]){if(j<0||j>=L.length)continue;const c2=validName(cleanName(L[j]));if(!c2)continue;
+    const t2=(c2.toUpperCase().match(/[A-ZÀ-Ý]{4,}/g)||[]);if(t2.some(t=>key.indexOf(t)>=0)){hit=c2;break;}}
+   if(!hit)continue;
+   if(!found.c.nif)found.c.nif=v2;
+   if(!found.c.dir){for(const j of [i-1,i-2,i-3,i-4,i-5,i-6]){if(j<0)continue;if(isAddrLn(L[j])){found.c.dir=L[j].trim();break;}}}}}}
  R.nif=found;
  const T=L.join('\n'),PR=/\bR\s?-?\s?(\d{4})\s?-?\s?([BCDFGHJKLMNPRSTVWXYZ]{3})\b/;
  let m=T.match(PR);if(m)R.rem='R'+m[1]+' '+m[2];
